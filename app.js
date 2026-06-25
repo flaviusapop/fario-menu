@@ -18,7 +18,7 @@
   let lang =
     (urlLang && I18N[urlLang] && urlLang) ||
     localStorage.getItem(STORE_KEY) ||
-    (navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "ro");
+    "ro"; // Romanian is the default for first-time visitors
   if (!I18N[lang]) lang = "ro";
   const t = () => I18N[lang];
   const pick = (v) => (v && typeof v === "object" ? v[lang] ?? v.ro : v);
@@ -134,13 +134,49 @@
     footerGrid.appendChild(block(t().hours,
       RESTAURANT.hours.map((h) => `${pick(h.days)}: ${h.time}`).join("<br>")));
     footerGrid.appendChild(block(t().contact,
-      `${escapeHtml(RESTAURANT.address)}<br>` +
+      `<a href="${RESTAURANT.maps.directions}" target="_blank" rel="noopener">${escapeHtml(RESTAURANT.address)}</a><br>` +
       RESTAURANT.phones.map((p) => `<a href="tel:${p.replace(/\s/g, "")}">${p}</a>`).join(" · ")));
     footerGrid.appendChild(block(t().online,
       `<a href="${RESTAURANT.webUrl}" target="_blank" rel="noopener">${RESTAURANT.web}</a><br>` +
       `<a href="${RESTAURANT.facebook}" target="_blank" rel="noopener">Facebook</a>`));
   }
   function block(title, html) { return el("div", null, `<b>${escapeHtml(title)}</b>${html}`); }
+
+  /* ---------- RATING (stars + review count, no numeric note) ---------- */
+  const ICON = {
+    pin: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6.62 10.79a15.5 15.5 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.24 1.02l-2.21 2.2z"/></svg>'
+  };
+  function renderRating() {
+    const el2 = $("#hero-rating");
+    const r = RESTAURANT.rating;
+    if (!r) { el2.hidden = true; return; }
+    const pct = Math.max(0, Math.min(100, (r.value / 5) * 100)).toFixed(1) + "%";
+    const count = r.count.toLocaleString(lang === "en" ? "en-US" : "ro-RO");
+    el2.href = RESTAURANT.maps.place;
+    el2.setAttribute("aria-label", `${t().reviewsAria} — ${count} ${t().reviews}`);
+    el2.innerHTML =
+      `<span class="stars" aria-hidden="true">` +
+      `<span class="stars__bg">★★★★★</span>` +
+      `<span class="stars__fill" style="width:${pct}">★★★★★</span></span>` +
+      `<span class="hero__reviews">${count} ${escapeHtml(t().reviews)}</span>`;
+  }
+
+  /* ---------- ACTION BUTTONS (Directions + Call) ---------- */
+  function renderActions() {
+    const wrap = $("#hero-actions");
+    wrap.innerHTML = "";
+    const dir = el("a", "act act--primary",
+      `${ICON.pin}<span>${escapeHtml(t().directions)}</span>`);
+    dir.href = RESTAURANT.maps.directions;
+    dir.target = "_blank"; dir.rel = "noopener";
+    const tel = RESTAURANT.reservePhone.replace(/\s/g, "");
+    const call = el("a", "act",
+      `${ICON.phone}<span>${escapeHtml(t().call)} · ${escapeHtml(RESTAURANT.reservePhone)}</span>`);
+    call.href = `tel:${tel}`;
+    wrap.appendChild(dir);
+    wrap.appendChild(call);
+  }
 
   /* ---------- APPLY LANGUAGE ---------- */
   function applyLang() {
@@ -156,6 +192,8 @@
     );
     hoursWrap.appendChild(el("div", null, escapeHtml(pick(RESTAURANT.lastOrder))));
     $("#hero-scroll").textContent = t().viewMenu;
+    renderRating();
+    renderActions();
 
     // nav buttons + aria
     $("#catnav").setAttribute("aria-label", t().navAria);

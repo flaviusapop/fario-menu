@@ -12,9 +12,18 @@ const RESTAURANT = {
   },
   address: "Strada Principală 310A, Bunești, jud. Cluj",
   phones: ["0264 212 425", "0722 845 149"],
+  reservePhone: "0722 845 149", // mobile — used for the click-to-call reservation button
   web: "www.fario.ro",
   webUrl: "https://www.fario.ro",
   facebook: "https://facebook.com/fariorestaurant",
+  // Google rating — values are from Google (via RestaurantGuru). Update periodically; there is no API key.
+  rating: { value: 4.5, count: 2697 },
+  maps: {
+    // turn-by-turn directions to the restaurant pin (opens the Maps app on mobile)
+    directions: "https://www.google.com/maps/dir/?api=1&destination=47.0563818%2C23.9038576",
+    // the place page (reviews) — clicking the stars opens this
+    place: "https://www.google.com/maps/place/Fario+Restaurant/@47.0563818,23.9012827,17z/data=!3m1!4b1!4m6!3m5!1s0x4749bc2afdfc5627:0x1aac1e3a3f416fb9!8m2!3d47.0563818!4d23.9038576!16s%2Fg%2F11c6thwjpg"
+  },
   hours: [
     { days: { ro: "Luni – Joi, Duminică", en: "Mon – Thu, Sun" }, time: "10:00 – 22:00" },
     { days: { ro: "Vineri, Sâmbătă", en: "Fri, Sat" }, time: "10:00 – 22:30" }
@@ -38,6 +47,10 @@ const I18N = {
     toTop: "Sus",
     navAria: "Categorii meniu",
     tapAllergen: "Atinge pentru alergeni",
+    reviews: "recenzii",
+    directions: "Indicații",
+    call: "Sună",
+    reviewsAria: "Vezi Fario pe Google",
     langName: "Română"
   },
   en: {
@@ -51,6 +64,10 @@ const I18N = {
     toTop: "Top",
     navAria: "Menu categories",
     tapAllergen: "Tap to reveal allergens",
+    reviews: "reviews",
+    directions: "Directions",
+    call: "Call",
+    reviewsAria: "View Fario on Google",
     langName: "English"
   }
 };
