@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2a24" />
+  <title>Fario · Meniu</title>
+  <meta name="description" content="Meniul Restaurantului Fario — Bunești, jud. Cluj. Bucătărie cu suflet, gusturi curate, experiențe memorabile." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- HERO -->
+  <header class="hero">
+    <div class="langtoggle" id="langtoggle" role="group" aria-label="Limbă / Language"></div>
+    <div class="hero__inner">
+      <p class="hero__eyebrow" id="hero-eyebrow">Restaurant</p>
+      <h1 class="hero__title">Fario</h1>
+      <p class="hero__tagline" id="hero-tagline"></p>
+      <div class="hero__hours" id="hero-hours"></div>
+      <a class="hero__scroll" id="hero-scroll" href="#meniu">Vezi meniul ↓</a>
+    </div>
+  </header>
+
+  <!-- STICKY CATEGORY NAV + LANGUAGE TOGGLE -->
+  <nav class="catnav" id="catnav" aria-label="Categorii meniu">
+    <button class="catnav__edge catnav__edge--left" id="nav-prev" type="button" aria-label="Înapoi" hidden>‹</button>
+    <div class="catnav__track" id="catnav-track"></div>
+    <button class="catnav__edge catnav__edge--right" id="nav-next" type="button" aria-label="Înainte" hidden>›</button>
+  </nav>
+
+  <main id="meniu">
+    <div class="menu" id="menu"></div>
+
+    <!-- ALLERGEN LEGEND -->
+    <section class="legend" id="legend">
+      <h2 class="legend__title">Alergeni</h2>
+      <p class="legend__intro">Conform Directivei 2000/13/CE. „*” = produs congelat.</p>
+      <ul class="legend__list" id="legend-list"></ul>
+    </section>
+  </main>
+
+  <!-- FOOTER / CONTACT -->
+  <footer class="footer" id="contact">
+    <h2 class="footer__title">Fario</h2>
+    <div class="footer__grid" id="footer-grid"></div>
+    <p class="footer__small">YOCHANA HAUS S.R.L. · CUI 26970672 · J12/821/2010</p>
+  </footer>
+
+  <button class="totop" id="totop" aria-label="Sus" hidden>↑</button>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
