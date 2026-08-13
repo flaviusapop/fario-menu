@@ -697,6 +697,7 @@ const MENU = [
 {id:'vita', ro:'Vită', en:'Beef', items:[
  ['Șnițel vienez de vită','190 gr','vrăbioară de vită, făină, ou, pesmet, sos merișoare','64'],
  ['Tigaie picantă cu vită','160/80 gr','vrăbioară de vită, legume, sos soia, ardei iute','69'],
+ ['Antricot de vită Argentina','300/300 gr','antricot, piure de cartofi, broccoli','130',2,'lapte'],
 ]},
 {id:'traditionale', ro:'Preparate tradiționale', en:'Traditional dishes', img:'grill', tag:['De la grătar','Jar, fum și mămăliguță.'], items:[
  ['Iahnie de fasole cu ciolan afumat','600/400 gr','fasole uscată boabe, mix de legume, ciolan de porc afumat','61',0,'gluten telina'],
@@ -712,6 +713,8 @@ const MENU = [
  ['Păstrăv la tigaie în făină de porumb','','păstrăv, făină de porumb','14 / 100 gr',2],
  ['File de șalău în crustă cu susan','250 gr','șalău, ou, susan, pesmet','39',2],
  ['Păstrăv la grătar','','păstrăv','14 / 100 gr',2],
+ ['Fritto misto','600 gr','calamar, caracatiță, scoici, creveți, file șalău, dovlecel','72',2,'gluten'],
+ ['Risotto cu fructe de mare','200/300 gr','orez arborio, calamar, scoici, creveți, vongole, parmezan','72',2],
 ]},
 {id:'garnituri', ro:'Garnituri', en:'Sides', items:[
  ['Cartofi pai','150 gr','','12',1],
@@ -952,6 +955,7 @@ const MENU = [
 
   const priceHTML = p => {
     const m = p.match(/^(\d+)(.*)$/);
+    if (!m) return `<span class="dish-price">${esc(p)}</span>`;
     return `<span class="dish-price">${m[1]}<small>lei</small>${m[2] ? `<small>${esc(m[2].trim())}</small>` : ''}</span>`;
   };
 
@@ -980,7 +984,7 @@ const MENU = [
     [...(CAT_ALLERGENS[catId] || []), ...extras].forEach(id => {
       if (!found.some(a => a.id === id)) found.push(ALLERGENS.find(a => a.id === id));
     });
-    return found;
+    return found.sort((a, b) => ALLERGENS.indexOf(a) - ALLERGENS.indexOf(b));
   };
 
   /* ---- build sections + pills ---- */
@@ -1011,7 +1015,7 @@ const MENU = [
       //         f===3 → star inline in the name, right after the frozen ingredient
       const FRZ = '<sup class="frz" title="produs congelat">✻</sup>';
       const descHTML = f === 2
-        ? esc(d).replace(/(cartofi pai|cartofi wedges|creveți|păstrăv|șalău)/g, '$&' + FRZ)
+        ? esc(d).replace(/(cartofi pai|cartofi wedges|creveți|păstrăv|șalău|calamar|caracatiță|scoici|vongole|broccoli)/g, '$&' + FRZ)
         : esc(d);
       const nameHTML = f === 3
         ? esc(n).replace(/cartofi pai/i, '$&' + FRZ)
