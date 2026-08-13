@@ -4,8 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0a08">
-<meta name="description" content="Fario — Meniu. O experiență digitală: pizza, paste, grătar, deserturi și băuturi.">
+<meta name="description" content="Meniul restaurantului Fario din Bunești, Cluj — pizza, paste, preparate la grătar, deserturi și băuturi.">
 <title>Fario · Meniu</title>
+<link rel="canonical" href="https://fario.ro/">
+
+<!-- link preview (WhatsApp, Facebook, Telegram, iMessage…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fario">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:url" content="https://fario.ro/">
+<meta property="og:title" content="Fario — Meniu">
+<meta property="og:description" content="Pizza, paste, preparate la grătar și deserturi. Str. Principală 310A, Bunești · Cluj.">
+<meta property="og:image" content="https://fario.ro/img/og.jpg">
+<meta property="og:image:secure_url" content="https://fario.ro/img/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fario — On the good way">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fario — Meniu">
+<meta name="twitter:description" content="Pizza, paste, preparate la grătar și deserturi. Str. Principală 310A, Bunești · Cluj.">
+<meta name="twitter:image" content="https://fario.ro/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a08'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' fill='%23e0a55e' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,6 +148,22 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
 .search-btn:active { transform: scale(.92) }
 .search-btn[aria-expanded="true"] { background: color-mix(in oklch, var(--copper) 18%, transparent); border-color: var(--copper); }
 .search-btn svg { width: 17px; height: 17px; stroke: var(--ink-dim); }
+
+/* language toggle — segmented mini-pill next to search */
+.lang {
+  display: flex; align-items: center; margin-left: auto; margin-right: 10px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+  background: color-mix(in oklch, var(--bg-soft) 55%, transparent);
+}
+.lang button {
+  font-size: .66rem; font-weight: 800; letter-spacing: .1em; color: var(--ink-dim);
+  padding: 7px 11px; border-radius: 999px; transition: color .25s, background .25s, box-shadow .25s;
+}
+.lang button.on {
+  color: oklch(17% 0.03 60);
+  background: linear-gradient(135deg, var(--copper), var(--gold));
+  box-shadow: 0 2px 10px color-mix(in oklch, var(--copper) 45%, transparent);
+}
 
 /* search field — grid-rows expand trick */
 .searchwrap {
@@ -281,12 +316,6 @@ section.cat {
   font-family: var(--serif); font-weight: 500; font-variation-settings: "opsz" 100;
   font-size: clamp(2.1rem, 8.4vw, 3.6rem); line-height: 1.05; text-wrap: balance;
 }
-.cat-head .en {
-  margin-top: 8px; font-size: .7rem; font-weight: 700; letter-spacing: .38em;
-  text-transform: uppercase; color: var(--copper);
-}
-.cat-head .en::before { content: "—— "; color: var(--ink-faint); letter-spacing: 0; }
-
 .dishes { display: grid; gap: 4px 56px; }
 @container sec (min-width: 760px) { .dishes { grid-template-columns: 1fr 1fr; } }
 
@@ -384,7 +413,10 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
     <a class="logo" href="#top" aria-label="Fario — sus">
       <img src="img/logo.png" alt="Fario — On the good way">
     </a>
-    <button class="search-btn" id="searchBtn" aria-expanded="false" aria-label="Caută în meniu">
+    <div class="lang" role="group" aria-label="Language / Limbă">
+      <button type="button" data-lang="ro" class="on" aria-pressed="true">RO</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="search-btn" id="searchBtn" aria-expanded="false" aria-label="Caută în meniu" data-i18n-al="aria-search">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
     </button>
   </div>
@@ -392,12 +424,12 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
     <div>
       <div class="searchbar">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input type="search" id="searchInput" placeholder="Caută preparat, ingredient…" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="searchInput" placeholder="Caută preparat, ingredient…" data-i18n-ph="search-ph" autocomplete="off" enterkeyhint="search">
         <span class="search-count" id="searchCount"></span>
       </div>
     </div>
   </div>
-  <nav class="rail" id="rail" aria-label="Categorii meniu"></nav>
+  <nav class="rail" id="rail" aria-label="Categorii meniu" data-i18n-al="aria-rail"></nav>
 </header>
 
 <main id="top">
@@ -407,7 +439,7 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
     <div class="hero-info">
       <a class="info" href="https://www.google.com/maps/search/?api=1&query=Fario+Restaurant%2C+Strada+Principal%C4%83+310A%2C+Bune%C8%99ti" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-        Str. Principală 310A, Bunești
+        <span data-i18n="address">Str. Principală 310A, Bunești</span>
       </a>
       <a class="info" href="tel:+40722845149">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
@@ -419,10 +451,10 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
       </a>
       <span class="info">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-        L–J 09–22 · V 09–22:30 · S 10–22:30 · D 10–22
+        <span data-i18n="schedule">L–J 09–22 · V 09–22:30 · S 10–22:30 · D 10–22</span>
       </span>
       <a class="info" href="https://www.google.com/maps/search/?api=1&query=Fario+Restaurant%2C+Strada+Principal%C4%83+310A%2C+Bune%C8%99ti" target="_blank" rel="noopener">
-        <svg class="stars" viewBox="0 0 120 24" role="img" aria-label="4,5 stele din 5">
+        <svg class="stars" viewBox="0 0 120 24" role="img" aria-label="4,5 stele din 5" data-i18n-al="aria-stars">
           <defs>
             <path id="star" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/>
             <clipPath id="stars45"><rect width="108" height="24"/></clipPath>
@@ -430,45 +462,49 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
           <g class="s-empty"><use href="#star" x="0"/><use href="#star" x="24"/><use href="#star" x="48"/><use href="#star" x="72"/><use href="#star" x="96"/></g>
           <g class="s-full" clip-path="url(#stars45)"><use href="#star" x="0"/><use href="#star" x="24"/><use href="#star" x="48"/><use href="#star" x="72"/><use href="#star" x="96"/></g>
         </svg>
-        <b>2.793</b> recenzii
+        <b>2.793</b> <span data-i18n="reviews">recenzii</span>
+      </a>
+      <a class="info" href="https://www.facebook.com/FarioRestaurant" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        Facebook
       </a>
     </div>
     <div class="hero-cta">
-      <a class="btn btn-solid" href="#starter">Explorează meniul</a>
-      <a class="btn btn-ghost" href="#vin">Vinuri &amp; băuturi</a>
+      <a class="btn btn-solid" href="#starter" data-i18n="cta-explore">Explorează meniul</a>
+      <a class="btn btn-ghost" href="#vin" data-i18n="cta-wine">Vinuri &amp; băuturi</a>
     </div>
     <div class="scroll-cue" aria-hidden="true"></div>
   </div>
 
   <div class="band">
     <img src="img/hero.webp" alt="Masa restaurantului Fario" loading="eager" fetchpriority="high">
-    <p class="tag"><b>Bun venit</b>Masa este întinsă.</p>
+    <p class="tag"><b data-i18n="band-welcome">Bun venit</b><span data-i18n="band-welcome-line">Masa este întinsă.</span></p>
   </div>
 
   <div id="menu"></div>
 
-  <div class="empty" id="empty">
-    <b>Niciun rezultat</b>
-    Nu am găsit nimic pentru căutarea ta.<br>Încearcă „pizza", „păstrăv" sau „fistic".
+    <div class="empty" id="empty">
+    <b data-i18n="empty-title">Niciun rezultat</b>
+    <span data-i18n-h="empty-body">Nu am găsit nimic pentru căutarea ta.<br>Încearcă „pizza”, „păstrăv” sau „fistic”.</span>
   </div>
 </main>
 
-<button class="to-top" id="toTop" aria-label="Înapoi sus">
+<button class="to-top" id="toTop" aria-label="Înapoi sus" data-i18n-al="aria-top">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
 </button>
 
 <footer>
   <img class="flogo-img" src="img/logo.png" alt="Fario — On the good way">
-  <p class="fnote"><b class="frz">✻</b> steluța albastră = produs congelat &nbsp;·&nbsp; Prețurile sunt exprimate în lei (RON)</p>
-  <p class="fnote">Alergenii sunt derivați automat din ingredientele declarate — pentru informații complete, adresați-vă echipei.</p>
-  <p class="flegend">
+  <p class="fnote" data-i18n-h="fnote1"><b class="frz">✻</b> steluța albastră = produs congelat &nbsp;·&nbsp; Prețurile sunt exprimate în lei (RON)</p>
+  <p class="fnote" data-i18n="fnote2">Alergenii sunt derivați automat din ingredientele declarate — pentru informații complete, adresați-vă echipei.</p>
+  <p class="flegend" data-i18n-h="flegend">
     <b>Gluten</b> — cereale/lupin cu conținut de gluten · <b>Crustacee</b> · <b>Ouă</b> — și produse derivate ·
     <b>Pește</b> — și produse derivate · <b>Soia</b> — și produse derivate ·
     <b>Lapte</b> — și produse derivate (inclusiv lactoză) · <b>Fructe nucifere</b> — migdale, alune, nuci, fistic ·
     <b>Țelină</b> — și produse derivate · <b>Muștar</b> — și produse derivate ·
     <b>Susan</b> — semințe de susan și produse derivate · <b>Sulfiți</b> — dioxid de sulf și sulfiți
   </p>
-  <p class="fmini">Meniu digital · Fario · On the good way</p>
+  <p class="fmini" data-i18n="fmini">Meniu digital · Fario · On the good way</p>
 </footer>
 
 <script>
@@ -748,7 +784,7 @@ const MENU = [
  ['Tagliatelle cu vită și sos pesto','550 gr','mușchi de vită, unt, sos pesto, parmezan, busuioc','61'],
  ['Tagliatelle cu somon afumat','550 gr','somon afumat, smântână dulce','54'],
 ]},
-{id:'pizza', ro:'Pizza', en:'Pizza', img:'pizza', tag:['Din cuptorul cu lemne','Aluat maturat, crustă blisterată.'], items:[
+{id:'pizza', ro:'Pizza', en:'Pizza', img:'pizza', tag:['Direct din cuptor','Aluat maturat, coaptă la comandă.'], items:[
  ['Caprese','600 gr','pomodoro, mozzarella, roșii cherry, rucola, parmezan','37'],
  ['Capricciosa','560 gr','pomodoro, mozzarella, salam, cabanos, ciuperci, măsline','38'],
  ['Canibale','650 gr','pomodoro, mozzarella, salam, șuncă, bacon, cabanos, salam chorizo, măsline','39'],
@@ -987,53 +1023,143 @@ const MENU = [
     return found.sort((a, b) => ALLERGENS.indexOf(a) - ALLERGENS.indexOf(b));
   };
 
+  /* ---- i18n: English layer (translations + helpers) ---- */
+  const EN_NAMES = {"Platou mezeluri și brânzeturi nobile cu fructe": "Charcuterie & noble cheese board with fruit", "Cașcaval pane": "Breaded fried cheese", "Mic dejun continental": "Continental breakfast", "Omletă țărănească": "Country-style omelette", "Omletă cu șuncă și cașcaval": "Ham & cheese omelette", "Breakfast englezesc": "English breakfast", "Mic dejun tradițional": "Traditional breakfast", "Sandwich cu șnițel de pui și mozzarella": "Chicken schnitzel & mozzarella sandwich", "Sandwich cu philadelphia, cotto și mozzarella": "Philadelphia, cotto & mozzarella sandwich", "Salată Burrata": "Burrata salad", "Salată fitness": "Fitness salad", "Salată vieneză": "Viennese salad", "Salată Atena": "Athena salad", "Salată crudo": "Crudo salad", "Salată Grecia": "Greek salad", "Salată Hawaii": "Hawaii salad", "Salată de varză": "Cabbage salad", "Salată de varză cu roșii": "Cabbage & tomato salad", "Salată asortată de legume": "Assorted vegetable salad", "Salată de ardei copți": "Roasted pepper salad", "Salată de sfeclă roșie": "Beetroot salad", "Salată de murături": "Pickles salad", "Salată coleslaw": "Coleslaw salad", "Ciorbă de burtă": "Tripe soup", "Ciorbă țărănească de vită": "Country-style beef soup", "Ciorbă de fasole boabe cu ciolan": "Bean soup with smoked pork knuckle", "Ciorbă rădăuțeană": "Rădăuți-style chicken soup", "Ciorbă a la grec de pui": "Greek-style chicken soup", "Chiflă homemade": "Homemade bun", "Focaccia cu rozmarin": "Rosemary focaccia", "Focaccia cu parmezan": "Parmesan focaccia", "Ardei iute": "Hot peppers", "Smântână": "Sour cream", "Cremă de usturoi": "Garlic cream", "Mujdei cu smântână": "Garlic sauce with sour cream", "Salată de ceapă roșie": "Red onion salad", "Piept de pui la grill": "Grilled chicken breast", "Pulpe dezosate de pui la grill": "Grilled boneless chicken thighs", "Mix grill imperial": "Imperial grill mix", "Șnițel vienez de pui": "Viennese chicken schnitzel", "Șnițel parizian de pui": "Parisian chicken schnitzel", "Piept de pui în crustă cu semințe": "Chicken breast in seed crust", "Piept de pui în crustă cu fulgi de migdale": "Chicken breast in almond flake crust", "Piept de pui cu sos de ciuperci și gogoșari": "Chicken breast with mushroom & pickled pepper sauce", "Piept de pui surprise": "Chicken breast surprise", "Piept de pui în sos gorgonzola": "Chicken breast in gorgonzola sauce", "Piept de pui cu sos de gorgonzola și nuci": "Chicken breast with gorgonzola & walnut sauce", "Escalop de pui cu ciuperci": "Chicken escalope with mushrooms", "Meniu crispy homemade": "Homemade crispy menu", "Tigaie picantă cu pui": "Spicy chicken stir-fry", "Cotlet de porc la grill": "Grilled pork chop", "Ceafă de porc la grill": "Grilled pork neck", "Ceafă marinată la tigaie": "Marinated pork neck, pan-seared", "Mix grill asortat": "Assorted grill mix", "Mușchiuleț de porc la grill": "Grilled pork tenderloin", "Șnițel vienez de porc": "Viennese pork schnitzel", "Șnițel parizian de porc": "Parisian pork schnitzel", "Mușchiuleț de porc cu sos de piper verde": "Pork tenderloin with green peppercorn sauce", "Mușchiuleț de porc cu sos de hribi": "Pork tenderloin with porcini sauce", "Cotlet de porc cu sos de ciuperci și cașcaval": "Pork chop with mushroom & cheese sauce", "Escalop de porc cu ciuperci": "Pork escalope with mushrooms", "Specialitate boierească": "Boyar specialty", "Ceafă haiducească": "Outlaw-style pork neck", "Burger vită, bacon și cheddar": "Beef, bacon & cheddar burger", "Burger cu pui crispy și cheddar": "Crispy chicken & cheddar burger", "Burger vită cu camembert pane": "Beef burger with breaded camembert", "Sos de brânză cheddar": "Cheddar cheese sauce", "Șnițel vienez de vită": "Viennese beef schnitzel", "Tigaie picantă cu vită": "Spicy beef stir-fry", "Antricot de vită Argentina": "Argentinian beef ribeye", "Iahnie de fasole cu ciolan afumat": "Bean stew with smoked pork knuckle", "Tochitură moldovenească cu mămăliguță": "Moldavian tochitură with polenta", "Costițe de porc glazurate": "Glazed pork ribs", "Platou tradițional": "Traditional platter", "Platou țărănesc": "Peasant platter", "Platou haiducesc": "Outlaw platter", "Mămăliguță tradițională": "Traditional polenta", "Mititei la grătar": "Grilled mititei", "Păstrăv la tigaie în făină de porumb": "Pan-fried trout in cornmeal", "File de șalău în crustă cu susan": "Zander fillet in sesame crust", "Păstrăv la grătar": "Grilled trout", "Risotto cu fructe de mare": "Seafood risotto", "Cartofi pai": "French fries", "Cartofi pai și mozzarella": "French fries & mozzarella", "Cartofi pai cu parmezan și pătrunjel": "Fries with parmesan & parsley", "Cartofi pai dulci": "Sweet potato fries", "Cartofi wedges": "Potato wedges", "Cartofi aurii": "Golden potatoes", "Cartofi pai dulci cu parmezan și pătrunjel": "Sweet potato fries with parmesan & parsley", "Cartofi țărănești cu bacon și ceapă caramelizată": "Country potatoes with bacon & caramelized onion", "Cartofi piure": "Mashed potatoes", "Cartofi piure cu trufe": "Truffle mashed potatoes", "Orez basmati cu unt și pătrunjel": "Basmati rice with butter & parsley", "Legume sote": "Sautéed vegetables", "Legume de sezon la grătar": "Grilled seasonal vegetables", "Mămăligă": "Polenta", "Spaghete cu ciuperci și fulgi de migdale": "Spaghetti with mushrooms & almond flakes", "Penne cu roșii și busuioc": "Penne with tomato & basil", "Penne siciliene": "Sicilian penne", "Tagliatelle cu creveți și spanac în sos alb": "Tagliatelle with shrimp & spinach in white sauce", "Tagliatelle cu vită și cremă trufe": "Tagliatelle with beef & truffle cream", "Tagliatelle cu sos pesto": "Tagliatelle with pesto sauce", "Tagliatelle cu vită și sos pesto": "Tagliatelle with beef & pesto", "Tagliatelle cu somon afumat": "Tagliatelle with smoked salmon", "Carbonara Specială": "Special Carbonara", "Picantă": "Spicy", "Quattro Formaggi cu roșii și rucola": "Quattro Formaggi with tomato & arugula", "Calzone (închisă)": "Calzone (folded)", "Țărănească": "Country-style", "Rustică": "Rustic", "Delicips pui": "Chicken Delicips", "Vegetariană": "Vegetarian", "Pizza Casei": "House pizza", "Pizza la metru": "Meter-long pizza", "Sos dulce": "Sweet sauce", "Sos maioneză": "Mayo sauce", "Sos picant": "Spicy sauce", "Sos pomodoro": "Pomodoro sauce", "Papanași cu dulceață și smântână": "Papanași with jam & sour cream", "Papanași cu ciocolată și frișcă": "Papanași with chocolate & whipped cream", "Papanași cu înghețată și frișcă": "Papanași with ice cream & whipped cream", "Papanași cu fistic și ciocolată albă": "Papanași with pistachio & white chocolate", "Lava Cake cu înghețată": "Lava cake with ice cream", "Pavlova roll cu fructe": "Pavlova roll with fruit", "Înghețată": "Ice cream", "Waffle cu mere coapte și înghețată": "Waffle with baked apples & ice cream", "Salată al tonno": "Tuna salad", "Salată vieneză cu șnițel de soia": "Viennese salad with soy schnitzel", "Mămăliguță cu sos de ciuperci de post": "Polenta with fasting mushroom sauce", "Mămăliguță cu sos de hribi": "Polenta with porcini sauce", "Mămăliguță cu hribi sote și usturoi": "Polenta with sautéed porcini & garlic", "Salată orientală": "Oriental salad", "Orez cu legume sote": "Rice with sautéed vegetables", "Orez cu ciuperci la tigaie": "Rice with pan-fried mushrooms", "Orez cu legume de sezon la grătar": "Rice with grilled seasonal vegetables", "Orez basmati la wok cu legume și sos de soia": "Wok basmati rice with vegetables & soy sauce", "Șnițel de soia în crustă cu migdale": "Soy schnitzel in almond crust", "Păstrăv la tigaie / grătar": "Pan-fried / grilled trout", "Guacamole cu semințe": "Guacamole with seeds", "Pizza vegetariană cu legume": "Vegetarian pizza with vegetables", "Burger vegetal": "Veggie burger", "Ciorbă de legume": "Vegetable soup", "Espresso cu frișcă": "Espresso with whipped cream", "Cappuccino italian": "Italian cappuccino", "Cappuccino vienez": "Viennese cappuccino", "Ceaiuri": "Teas", "Ceai „Vis de iarnă”": "“Winter Dream” tea", "Vin fiert cu mirodenii și scorțișoară": "Mulled wine with spices & cinnamon", "Limonadă home made": "Homemade lemonade", "Dorna plată / minerală": "Dorna still / sparkling", "Bucur brună": "Bucur dark", "Bucur blondă": "Bucur blonde", "Carlsberg fără alcool": "Carlsberg alcohol-free", "Tuborg fără alcool": "Tuborg alcohol-free", "Ciuc Radler fără alcool": "Ciuc Radler alcohol-free", "Vin spumant Moldova": "Moldova sparkling wine", "Vin spumant fără alcool": "Alcohol-free sparkling wine", "Vin de colecție": "Collection wine", "Pizza la juma’ de metru": "Half-meter pizza"};
+  const EN_PHR = {"Syrah / Saperavi roșu sec": "Syrah / Saperavi dry red", "acoperit cu sos de brânză cheddar": "topped with cheddar cheese sauce", "alb": "white", "alb – dulce": "white – sweet", "alb/roșu – demidulce/demisec": "white/red – semi-sweet/semi-dry", "alb/roșu – licoros/dulce": "white/red – liqueur/sweet", "alb/roșu/rose – sec/demisec/demidulce": "white/red/rosé – dry/semi-dry/semi-sweet", "albă sau neagră": "white or dark", "alune": "hazelnuts", "alune zdrobite": "crushed hazelnuts", "ananas": "pineapple", "anchoa": "anchovies", "anghinare marinată": "marinated artichoke", "antricot": "ribeye", "aperol": "Aperol", "apă": "water", "ardei": "bell pepper", "ardei iute": "hot pepper", "ardei roșu": "red bell pepper", "avocado": "avocado", "bacon": "bacon", "banane": "bananas", "bezele": "meringues", "blat de bezea": "meringue base", "broccoli": "broccoli", "bruschete": "bruschetta", "brânză": "cheese", "brânză feta": "feta cheese", "brânză philadelphia": "Philadelphia cheese", "brânză topită": "processed cheese", "brânză vaci": "cow curd cheese", "burrata": "burrata", "burtă de vită": "beef tripe", "busuioc": "basil", "cabanos": "kabanos", "calamar": "squid", "camembert pane": "breaded camembert", "capere": "capers", "caracatiță": "octopus", "caramel": "caramel", "caramel sărat": "salted caramel", "carne de vită": "beef", "cartofi": "potatoes", "cartofi cu legume la tigaie": "pan-fried potatoes with vegetables", "cartofi pai": "fries", "cartofi pai sau aurii la alegere cu mix brânză": "fries or golden potatoes of choice with cheese mix", "cartofi wedges": "potato wedges", "castraveți": "cucumbers", "castraveți murați": "pickled cucumbers", "caș pane": "breaded curd cheese", "cașcaval": "kashkaval cheese", "ceafă": "pork neck", "ceafă cu os și slănină": "bone-in pork neck with lard", "ceafă de porc la grill": "grilled pork neck", "ceapă": "onion", "ceapă roșie": "red onion", "ceapă verde": "green onion", "cheddar": "cheddar", "chiflă homemade": "homemade bun", "chiftea vegetală": "veggie patty", "chiftea vită": "beef patty", "chili": "chili", "chilli": "chilli", "chocolate lava cake": "chocolate lava cake", "ciocolată": "chocolate", "ciocolată albă": "white chocolate", "ciolan de porc afumat": "smoked pork knuckle", "cireșe": "cherries", "ciuperci": "mushrooms", "ciuperci de pădure": "wild mushrooms", "clasică": "classic", "cocos": "coconut", "combină până la 2 sortimente de pizza": "combine up to 2 pizza varieties", "combină până la 4 sortimente de pizza": "combine up to 4 pizza varieties", "cordon bleu pui": "chicken cordon bleu", "costiță porc": "pork ribs", "cotlet": "pork chop", "cremă brânză": "cream cheese", "cremă ciocolată": "chocolate cream", "cremă cu fistic": "pistachio cream", "cremă cu mascarpone": "mascarpone cream", "cremă de mascarpone și frișcă": "mascarpone & whipped cream", "cremă de trufe": "truffle cream", "cremă fistic": "pistachio cream", "creveți": "shrimp", "crutoane": "croutons", "cârnați": "sausages", "cârnați afumați": "smoked sausages", "cârnați de porc": "pork sausages", "cârnați grill la tavă": "tray-grilled sausages", "căpșuni": "strawberries", "demidulce alb": "semi-sweet white", "diverse sortimente de salam": "assorted salami", "dovlecei": "zucchini", "dovlecel": "zucchini", "dressing de iaurt": "yogurt dressing", "dressing sos alb": "white sauce dressing", "dressing ulei de măsline și lămâie": "olive oil & lemon dressing", "dressing ulei măsline": "olive oil dressing", "dressing vinaigrette": "vinaigrette dressing", "dulceață": "jam", "dulceață merișoare": "cranberry jam", "ementaler": "Emmental", "espresso": "espresso", "fasole uscată": "dried beans", "fasole uscată boabe": "dried white beans", "fasole în sos tomat": "beans in tomato sauce", "feta": "feta", "file șalău": "zander fillet", "fistic": "pistachio", "fistic zdrobit": "crushed pistachio", "frișcă": "whipped cream", "frișcă lichidă": "liquid cream", "fructe": "fruit", "fructe de pădure": "berries", "fructe de sezon": "seasonal fruit", "fulgi cocos": "coconut flakes", "fulgi de migdale": "almond flakes", "fulgi de porumb": "cornflakes", "fulgi porumb": "cornflakes", "fâșii de pui crocant": "crispy chicken strips", "făină": "flour", "făină de porumb": "cornmeal", "făină mălai": "cornmeal", "gheață": "ice", "ghimbir": "ginger", "gogoșari": "pickled bell peppers", "gorgonzola": "gorgonzola", "gouda": "gouda", "granola mix": "granola mix", "grapefruit": "grapefruit", "hribi": "porcini", "kinley tonic": "Kinley tonic", "lapte": "milk", "lapte rece": "cold milk", "legume": "vegetables", "legume asortate": "assorted vegetables", "legume de sezon": "seasonal vegetables", "legume proaspete": "fresh vegetables", "lemon": "lemon", "lemongrass": "lemongrass", "lime": "lime", "lămâie": "lemon", "madness": "madness", "maioneză": "mayonnaise", "mandarin": "mandarin", "mango": "mango", "mascarpone": "mascarpone", "mentă": "mint", "miere": "honey", "migdale fulgi": "almond flakes", "mititei": "mititei", "mix": "mix", "mix alune": "hazelnut mix", "mix carne de vită și porc": "beef & pork mix", "mix de brânză": "cheese mix", "mix de legume": "vegetable mix", "mix de semințe": "seed mix", "mix salată": "salad mix", "mix salată verde": "green salad mix", "mix semințe": "seed mix", "mix sărat de alune": "salted nut mix", "morcov": "carrot", "morcovi": "carrots", "mozzarella": "mozzarella", "murături": "pickles", "mușchi de vită": "beef tenderloin", "mușchiuleț": "pork tenderloin", "muștar": "mustard", "mămăliguță": "polenta", "măr copt": "baked apple", "măsline": "olives", "napolitană": "wafer", "nuci": "walnuts", "orange": "orange", "oregano": "oregano", "orez": "rice", "orez arborio": "arborio rice", "orez basmati": "basmati rice", "ou": "egg", "ouă": "eggs", "ouă ochiuri": "fried eggs", "ouă scrambled": "scrambled eggs", "pancetta": "pancetta", "parmezan": "parmesan", "paste": "pasta", "peach hibiscus": "peach hibiscus", "pepene roșu": "watermelon", "pere": "pears", "pesmet": "breadcrumbs", "pesto": "pesto", "piept": "chicken breast", "piept de pui": "chicken breast", "piept de pui grill": "grilled chicken breast", "piept de pui la grill": "grilled chicken breast", "piept porc cu os": "bone-in pork breast", "piept pui": "chicken breast", "piersici": "peaches", "pink": "pink", "piper verde": "green peppercorn", "piure de cartofi": "mashed potatoes", "piure de fructul pasiunii": "passion fruit purée", "pomodoro": "pomodoro", "portocale": "oranges", "portocale roșii": "blood oranges", "portocală": "orange", "porumb": "corn", "prosciutto cotto": "prosciutto cotto", "prosciutto crudo": "prosciutto crudo", "prosecco": "prosecco", "pulpă": "chicken thigh", "pâine homemade": "homemade bread", "pâine prăjită": "toasted bread", "păstrăv": "trout", "pătrunjel": "parsley", "pătrunjel verde": "fresh parsley", "pătrunjel și parmezan": "parsley & parmesan", "rodie": "pomegranate", "rom": "rum", "rose": "rosé", "rose – sec/demisec/demidulce": "rosé – dry/semi-dry/semi-sweet", "roze / roșu sec": "rosé / dry red", "roșie": "tomato", "roșii": "tomatoes", "roșii cherry": "cherry tomatoes", "roșii uscate felii": "sliced sun-dried tomatoes", "roșu": "red", "roșu sec / alb demisec": "dry red / semi-dry white", "roșu – sec": "red – dry", "rucola": "arugula", "rulou de pui": "chicken roll", "salam": "salami", "salam chorizo": "chorizo salami", "salam italian": "Italian salami", "salam picant": "spicy salami", "salată": "lettuce", "sare": "salt", "schweppes tonic": "Schweppes tonic", "scoici": "shellfish", "scorțișoară": "cinnamon", "scăriță de porc": "pork spare ribs", "semințe – servit cu focaccia": "seeds – served with focaccia", "sirop blue curacao": "blue curacao syrup", "sirop de cocos": "coconut syrup", "sirop de căpșuni": "strawberry syrup", "sirop de rozmarin": "rosemary syrup", "sirop de soc": "elderflower syrup", "slăninuță": "cured pork fatback", "slănină": "lard", "slănină și șoric": "lard & pork rind", "smântână": "sour cream", "smântână dulce": "sweet cream", "somon afumat": "smoked salmon", "somon fume (sau prosciutto crudo)": "smoked salmon (or prosciutto crudo)", "sos alb": "white sauce", "sos alb cu parmezan": "white sauce with parmesan", "sos alb cu smântână": "white cream sauce", "sos alb de smântână": "white cream sauce", "sos bbq": "BBQ sauce", "sos burger": "burger sauce", "sos burger · cu cartofi pai": "burger sauce · with fries", "sos de roșii": "tomato sauce", "sos merișoare": "cranberry sauce", "sos pesto": "pesto sauce", "sos ragu": "ragù sauce", "sos roșii": "tomato sauce", "sos soia": "soy sauce", "sos tomate": "tomato sauce", "sosuri": "sauces", "spanac": "spinach", "sprite": "Sprite", "suc de ananas": "pineapple juice", "suc de lămâie": "lemon juice", "susan": "sesame", "tofu": "tofu", "ton": "tuna", "topping caramel": "caramel topping", "trufe": "truffles", "ulei": "oil", "ulei măsline": "olive oil", "ulei susan": "sesame oil", "una din variantele de burgeri de mai sus": "one of the burgers above", "unt": "butter", "usturoi": "garlic", "vanilie": "vanilla", "varză": "cabbage", "varză albă și roșie": "white & red cabbage", "ventricina": "ventricina", "verdeață": "greens", "vin": "wine", "vin spumant": "sparkling wine", "vinete": "eggplant", "vișine": "sour cherries", "vongole": "clams", "vrăbioară de vită": "beef topside", "waffle": "waffle", "wembley gin": "Wembley gin", "zahăr brun": "brown sugar", "zmeură": "raspberry", "înghețată": "ice cream", "înghețată caramel": "caramel ice cream", "înghețată fistic": "pistachio ice cream", "șalău": "zander", "șnițel din soia": "soy schnitzel", "șnițel vienez de pui": "Viennese chicken schnitzel", "șunculiță": "smoked ham", "șunculiță de porc": "smoked pork ham", "șuncă": "ham", "țelină": "celery", "căpșuni-mentă / rodie-cireșe / negru / verde / alb / rooibos-verde / mentă / mușețel / plante / simfonia fructelor / ghimbir-lemongrass / măr-scorțișoară": "strawberry-mint / pomegranate-cherry / black / green / white / rooibos-green / mint / chamomile / herbal / fruit symphony / ginger-lemongrass / apple-cinnamon"};
+  const ALG_EN = {"gluten": "Gluten", "crustacee": "Crustaceans", "oua": "Eggs", "peste": "Fish", "soia": "Soy", "lapte": "Milk", "coaja": "Tree nuts", "telina": "Celery", "mustar": "Mustard", "susan": "Sesame", "sulfiti": "Sulphites"};
+  const TAG_EN = {"De la grătar": "From the grill", "Jar, fum și mămăliguță.": "Embers, smoke and polenta.", "Fatti a mano": "Fatti a mano", "Sosuri lente, parmezan mult.": "Slow sauces, plenty of parmesan.", "Direct din cuptor": "Straight from the oven", "Aluat maturat, coaptă la comandă.": "Matured dough, baked to order.", "Dulce final": "Sweet ending", "Papanași, lava cake, pavlova.": "Papanași, lava cake, pavlova.", "La bar": "At the bar", "Cafea, ceai, cocktailuri.": "Coffee, tea, cocktails."};
+  const enName = n => EN_NAMES[n] || n;
+  const enDesc = d => d ? d.split(', ').map(ph => EN_PHR[ph] || ph).join(', ') : '';
+  const enWeight = w => w ? w.replace(/gr\b/g, 'g').replace(/buc\./g, 'pc.').replace(/glob/g, 'scoop') : '';
+  const I18N = {
+      "cta-explore": [
+            "Explorează meniul",
+            "Explore the menu"
+      ],
+      "cta-wine": [
+            "Vinuri & băuturi",
+            "Wine & drinks"
+      ],
+      "empty-title": [
+            "Niciun rezultat",
+            "No results"
+      ],
+      "empty-body": [
+            "Nu am găsit nimic pentru căutarea ta.<br>Încearcă „pizza”, „păstrăv” sau „fistic”.",
+            "Nothing found for your search.<br>Try “pizza”, “trout” or “pistachio”."
+      ],
+      "fnote1": [
+            "<b class=\"frz\">✻</b> steluța albastră = produs congelat &nbsp;·&nbsp; Prețurile sunt exprimate în lei (RON)",
+            "<b class=\"frz\">✻</b> blue star = frozen product &nbsp;·&nbsp; Prices are in lei (RON)"
+      ],
+      "fnote2": [
+            "Alergenii sunt derivați automat din ingredientele declarate — pentru informații complete, adresați-vă echipei.",
+            "Allergens are automatically derived from the declared ingredients — ask our team for full details."
+      ],
+      "flegend": [
+            "<b>Gluten</b> — cereale/lupin cu conținut de gluten · <b>Crustacee</b> · <b>Ouă</b> — și produse derivate · <b>Pește</b> — și produse derivate · <b>Soia</b> — și produse derivate · <b>Lapte</b> — și produse derivate (inclusiv lactoză) · <b>Fructe nucifere</b> — migdale, alune, nuci, fistic · <b>Țelină</b> — și produse derivate · <b>Muștar</b> — și produse derivate · <b>Susan</b> — semințe de susan și produse derivate · <b>Sulfiți</b> — dioxid de sulf și sulfiți",
+            "<b>Gluten</b> — cereals/lupin containing gluten · <b>Crustaceans</b> · <b>Eggs</b> — and derived products · <b>Fish</b> — and derived products · <b>Soy</b> — and derived products · <b>Milk</b> — and derived products (incl. lactose) · <b>Tree nuts</b> — almonds, hazelnuts, walnuts, pistachio · <b>Celery</b> — and derived products · <b>Mustard</b> — and derived products · <b>Sesame</b> — sesame seeds and derived products · <b>Sulphites</b> — sulphur dioxide and sulphites"
+      ],
+      "fmini": [
+            "Meniu digital · Fario · On the good way",
+            "Digital menu · Fario · On the good way"
+      ],
+      "search-ph": [
+            "Caută preparat, ingredient…",
+            "Search dish, ingredient…"
+      ],
+      "schedule": [
+            "L–J 09–22 · V 09–22:30 · S 10–22:30 · D 10–22",
+            "Mo–Th 09–22 · Fr 09–22:30 · Sa 10–22:30 · Su 10–22"
+      ],
+      "reviews": [
+            "recenzii",
+            "reviews"
+      ],
+      "address": [
+            "Str. Principală 310A, Bunești",
+            "310A Principală St, Bunești"
+      ],
+      "band-welcome": [
+            "Bun venit",
+            "Welcome"
+      ],
+      "band-welcome-line": [
+            "Masa este întinsă.",
+            "The table is set."
+      ],
+      "aria-search": [
+            "Caută în meniu",
+            "Search the menu"
+      ],
+      "aria-top": [
+            "Înapoi sus",
+            "Back to top"
+      ],
+      "aria-rail": [
+            "Categorii meniu",
+            "Menu categories"
+      ],
+      "aria-stars": [
+            "4,5 stele din 5",
+            "4.5 stars out of 5"
+      ]
+};
+  let LANG = 'ro';
+
   /* ---- build sections + pills ---- */
+  const FRZ_RO = '<sup class="frz" title="produs congelat">✻</sup>';
+  const FRZ_EN = '<sup class="frz" title="frozen product">✻</sup>';
+  // frozen keywords, per language (star goes right after the frozen ingredient)
+  const FRZ_RX_RO = /(cartofi pai|cartofi wedges|creveți|păstrăv|șalău|calamar|caracatiță|scoici|vongole|broccoli)/g;
+  const FRZ_RX_EN = /(fries|potato wedges|shrimp|trout|zander|squid|octopus|shellfish|clams|broccoli)/g;
+  const dishI18N = [];
   let html = '', pills = '';
   MENU.forEach((cat, i) => {
-    pills += `<a class="pill" href="#${cat.id}" data-cat="${cat.id}"><i>${pad2(i+1)}</i>${esc(cat.ro)}</a>`;
+    pills += `<a class="pill" href="#${cat.id}" data-cat="${cat.id}"><i>${pad2(i+1)}</i><span data-ro="${esc(cat.ro)}" data-en="${esc(cat.en)}">${esc(cat.ro)}</span></a>`;
     if (cat.img) {
       html += `<div class="band" data-band>
         <img src="img/${cat.img}.webp" alt="" loading="lazy">
-        <p class="tag"><b>${esc(cat.tag[0])}</b>${esc(cat.tag[1])}</p>
+        <p class="tag"><b data-ro="${esc(cat.tag[0])}" data-en="${esc(TAG_EN[cat.tag[0]] || cat.tag[0])}">${esc(cat.tag[0])}</b><span data-ro="${esc(cat.tag[1])}" data-en="${esc(TAG_EN[cat.tag[1]] || cat.tag[1])}">${esc(cat.tag[1])}</span></p>
       </div>`;
     }
     html += `<section class="cat" id="${cat.id}" data-cat="${cat.id}">
       <div class="cat-head">
         <span class="cat-idx" aria-hidden="true">${pad2(i+1)}</span>
-        <h2>${esc(cat.ro)}</h2>
-        <p class="en">${esc(cat.en)}</p>
+        <h2 data-ro="${esc(cat.ro)}" data-en="${esc(cat.en)}">${esc(cat.ro)}</h2>
       </div>
       <div class="dishes">`;
     cat.items.forEach(it => {
       const [n, w, d, p, f, x] = it;
       const alg = detectAllergens(cat.id, n, d, x ? x.split(' ') : []);
-      const algHTML = alg.length
-        ? `<p class="dish-alg">${alg.map(a => `<span class="alg" title="Alergen: ${esc(a.label)}">${esc(a.label)}</span>`).join('')}</p>`
-        : '';
+      const eN = enName(n), eD = enDesc(d), eW = enWeight(w);
+      const algRO = alg.map(a => `<span class="alg" title="Alergen: ${esc(a.label)}">${esc(a.label)}</span>`).join('');
+      const algEN = alg.map(a => `<span class="alg" title="Allergen: ${esc(ALG_EN[a.id])}">${esc(ALG_EN[a.id])}</span>`).join('');
       // frozen: f===1 → star after the item name (the item itself is frozen);
       //         f===2 → star inline in the description, right after the frozen ingredient;
       //         f===3 → star inline in the name, right after the frozen ingredient
-      const FRZ = '<sup class="frz" title="produs congelat">✻</sup>';
-      const descHTML = f === 2
-        ? esc(d).replace(/(cartofi pai|cartofi wedges|creveți|păstrăv|șalău|calamar|caracatiță|scoici|vongole|broccoli)/g, '$&' + FRZ)
-        : esc(d);
-      const nameHTML = f === 3
-        ? esc(n).replace(/cartofi pai/i, '$&' + FRZ)
-        : esc(n) + (f === 1 ? FRZ : '');
-      html += `<article class="dish" data-q="${norm(esc(n + ' ' + d + ' ' + cat.ro))}">
+      const descRO = f === 2 ? esc(d).replace(FRZ_RX_RO, '$&' + FRZ_RO) : esc(d);
+      const descEN = f === 2 ? esc(eD).replace(FRZ_RX_EN, '$&' + FRZ_EN) : esc(eD);
+      const nameRO = f === 3 ? esc(n).replace(/cartofi pai/i, '$&' + FRZ_RO) : esc(n) + (f === 1 ? FRZ_RO : '');
+      const nameEN = f === 3 ? esc(eN).replace(/fries/i, '$&' + FRZ_EN) : esc(eN) + (f === 1 ? FRZ_EN : '');
+      const metaRO = (w || d) ? `${w ? `<span class="dish-w">${esc(w)}</span>` : ''}${descRO}` : '';
+      const metaEN = (w || d) ? `${w ? `<span class="dish-w">${esc(eW)}</span>` : ''}${descEN}` : '';
+      dishI18N.push({ name: [nameRO, nameEN], meta: [metaRO, metaEN], alg: [algRO, algEN] });
+      html += `<article class="dish" data-q="${norm(esc(n + ' ' + d + ' ' + cat.ro + ' ' + eN + ' ' + eD + ' ' + cat.en))}">
         <div class="dish-top">
-          <h3 class="dish-name">${nameHTML}</h3>
+          <h3 class="dish-name">${nameRO}</h3>
           <span class="dish-dots" aria-hidden="true"></span>
           ${priceHTML(p)}
         </div>
-        ${(w || d) ? `<p class="dish-meta">${w ? `<span class="dish-w">${esc(w)}</span>` : ''}${descHTML}</p>` : ''}
-        ${algHTML}
+        ${metaRO ? `<p class="dish-meta">${metaRO}</p>` : ''}
+        ${algRO ? `<p class="dish-alg">${algRO}</p>` : ''}
       </article>`;
     });
     html += `</div></section>`;
   });
   menuEl.innerHTML = html;
   rail.innerHTML = pills;
+  menuEl.querySelectorAll('.dish').forEach((el, idx) => { el._i18n = dishI18N[idx]; });
 
   const sections = [...document.querySelectorAll('section.cat')];
   const pillMap = new Map([...rail.children].map(p => [p.dataset.cat, p]));
@@ -1096,12 +1222,43 @@ const MENU = [
         sections.forEach(s => s.classList.remove('hide'));
         pillMap.forEach(p => p.classList.remove('dim'));
       }
-      count.textContent = q ? `${visible} rezultate` : '';
+      count.textContent = q ? `${visible} ${LANG === 'en' ? (visible === 1 ? 'result' : 'results') : (visible === 1 ? 'rezultat' : 'rezultate')}` : '';
       empty.classList.toggle('show', !!q && visible === 0);
     };
     if (q && !reduced && document.startViewTransition) document.startViewTransition(run);
     else run();
   }
+
+  /* ---- language toggle (RO / EN) ---- */
+  const langBtns = [...document.querySelectorAll('.lang button')];
+  function setLang(l, save = true) {
+    LANG = l;
+    const i = l === 'en' ? 1 : 0;
+    document.documentElement.lang = l;
+    document.title = l === 'en' ? 'Fario · Menu' : 'Fario · Meniu';
+    langBtns.forEach(b => {
+      const on = b.dataset.lang === l;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el => { const s = I18N[el.dataset.i18n]; if (s) el.textContent = s[i]; });
+    document.querySelectorAll('[data-i18n-h]').forEach(el => { const s = I18N[el.dataset.i18nH]; if (s) el.innerHTML = s[i]; });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { const s = I18N[el.dataset.i18nPh]; if (s) el.placeholder = s[i]; });
+    document.querySelectorAll('[data-i18n-al]').forEach(el => { const s = I18N[el.dataset.i18nAl]; if (s) el.setAttribute('aria-label', s[i]); });
+    document.querySelectorAll('[data-ro]').forEach(el => { el.textContent = l === 'en' ? el.dataset.en : el.dataset.ro; });
+    document.querySelectorAll('.dish').forEach(el => {
+      const t = el._i18n; if (!t) return;
+      el.querySelector('.dish-name').innerHTML = t.name[i];
+      const meta = el.querySelector('.dish-meta'); if (meta) meta.innerHTML = t.meta[i];
+      const alg = el.querySelector('.dish-alg'); if (alg) alg.innerHTML = t.alg[i];
+    });
+    if (input.value.trim()) applyFilter(norm(input.value.trim()));
+    if (save) { try { localStorage.setItem('fario-lang', l); } catch (e) {} }
+  }
+  langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  let savedLang = 'ro';
+  try { savedLang = localStorage.getItem('fario-lang') || 'ro'; } catch (e) {}
+  if (savedLang === 'en') setLang('en', false);
 
   /* ---- to-top + progress fallback ---- */
   const toTop = document.getElementById('toTop');
