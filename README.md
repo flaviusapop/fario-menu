@@ -1,19 +1,21 @@
 # Fario — Menu Website
 
-A mobile-first online menu for **Fario Restaurant** (Bunești, jud. Cluj).
-Static site — plain HTML/CSS/JS, no build step, no backend.
+Mobile-first online menu for **Fario Restaurant** (Bunești, jud. Cluj).
+Static site — a single self-contained `index.html` plus images. No build step, no backend.
 
-## Features
-- Single-column, scroll-the-whole-thing menu (28 categories, 272 items)
-- Sticky **category slider** (swipe/drag) with scroll-spy highlighting
-- **RO / EN** language toggle (top-right), persisted in `localStorage`; also `?lang=ro|en`
-- **Tap-to-reveal allergen names** on each dish
-- Allergen legend, contact/hours footer, scroll-to-top
+**Live:** https://flaviusapop.github.io/fario-menu/
+
+## Contents
+```
+index.html     markup, styles and scripts, all inline
+img/           logo, hero photo, category images
+```
 
 ## Run locally
-Open `index.html`, or serve the folder:
+Open `index.html` directly, or serve the folder so the images resolve:
 ```
 python -m http.server
 ```
 
-Live demo: GitHub Pages (see repo settings → Pages).
+## Deploy
+GitHub Pages serves the `main` branch root. Push to `main` and the live site updates.

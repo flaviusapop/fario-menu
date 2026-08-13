@@ -1,59 +1,1117 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1f2a24" />
-  <title>Fario · Meniu</title>
-  <meta name="description" content="Meniul Restaurantului Fario — Bunești, jud. Cluj. Bucătărie cu suflet, gusturi curate, experiențe memorabile." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a08">
+<meta name="description" content="Fario — Meniu. O experiență digitală: pizza, paste, grătar, deserturi și băuturi.">
+<title>Fario · Meniu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a08'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' fill='%23e0a55e' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS (OKLCH + color-mix) ============ */
+@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@property --glow { syntax: '<number>'; initial-value: 0; inherits: false; }
+
+:root {
+  --bg:        oklch(15% 0.015 55);
+  --bg-soft:   oklch(19% 0.02 55);
+  --ink:       oklch(93% 0.03 85);
+  --ink-dim:   color-mix(in oklch, var(--ink) 58%, transparent);
+  --ink-faint: color-mix(in oklch, var(--ink) 34%, transparent);
+  --copper:    oklch(72% 0.13 62);
+  --gold:      oklch(82% 0.11 85);
+  --ember:     oklch(60% 0.16 45);
+  --frost:     oklch(78% 0.11 230);
+  --line:      color-mix(in oklch, var(--ink) 12%, transparent);
+  --serif: "Fraunces", Georgia, serif;
+  --sans:  "Manrope", system-ui, sans-serif;
+  --topbar-h: 108px;
+  --pad: clamp(18px, 5vw, 64px);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: color-mix(in oklch, var(--copper) 70%, transparent); color: oklch(15% 0.02 55); }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ============ WEBGL CANVAS + GRAIN ============ */
+#gl {
+  position: fixed; inset: 0; z-index: -2;
+  width: 100%; height: 100%;
+  background: radial-gradient(120% 90% at 50% 0%, oklch(24% 0.05 55), var(--bg) 70%);
+}
+/* readability veil — dims the shader behind the content column */
+.veil {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 0%, transparent 0%, color-mix(in oklch, var(--bg) 45%, transparent) 55%),
+    linear-gradient(180deg,
+      color-mix(in oklch, var(--bg) 20%, transparent) 0%,
+      color-mix(in oklch, var(--bg) 68%, transparent) 34%,
+      color-mix(in oklch, var(--bg) 74%, transparent) 100%);
+}
+.grain {
+  position: fixed; inset: -100px; z-index: 60; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: .05; mix-blend-mode: overlay;
+  animation: grain 900ms steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0,0) } 25% { transform: translate(-38px,22px) }
+  50% { transform: translate(24px,-30px) } 75% { transform: translate(-16px,-14px) } 100% { transform: translate(0,0) }
+}
+
+/* ============ SCROLL PROGRESS (scroll-driven animations) ============ */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90;
+  background: linear-gradient(90deg, var(--ember), var(--copper), var(--gold));
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+@supports (animation-timeline: scroll()) {
+  .progress { animation: grow linear both; animation-timeline: scroll(root); }
+  @keyframes grow { to { transform: scaleX(1) } }
+}
+
+/* ============ TOPBAR ============ */
+.topbar {
+  position: sticky; top: 0; z-index: 80;
+  background: color-mix(in oklch, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.brand-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px var(--pad) 6px;
+}
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo img { height: 34px; width: auto; display: block; }
+
+/* hero info — address / phone / hours / reviews */
+.hero-info {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  margin: 30px auto 0; max-width: 620px;
+}
+.info {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  font-size: .72rem; font-weight: 600; color: var(--ink-dim); text-decoration: none;
+  padding: 6px 12px; border-radius: 999px;
+  background: color-mix(in oklch, var(--bg-soft) 65%, transparent);
+  border: 1px solid color-mix(in oklch, var(--ink) 8%, transparent);
+  white-space: nowrap; transition: color .3s, border-color .3s;
+}
+.info svg { width: 13px; height: 13px; stroke: var(--copper); flex: none; }
+a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper) 50%, transparent); }
+.info b { color: var(--gold); font-weight: 800; }
+/* 4.5-star rating — filled layer clipped to 90% of the 5-star strip */
+.info .stars { width: 78px; height: 15px; stroke: none; margin-right: 1px; }
+.stars .s-empty { fill: color-mix(in oklch, var(--ink) 18%, transparent); }
+.stars .s-full  { fill: var(--gold); }
+.search-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); transition: border-color .3s, background .3s, transform .15s;
+}
+.search-btn:active { transform: scale(.92) }
+.search-btn[aria-expanded="true"] { background: color-mix(in oklch, var(--copper) 18%, transparent); border-color: var(--copper); }
+.search-btn svg { width: 17px; height: 17px; stroke: var(--ink-dim); }
+
+/* search field — grid-rows expand trick */
+.searchwrap {
+  display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.6,0,.2,1);
+}
+.searchwrap.open { grid-template-rows: 1fr; }
+.searchwrap > div { overflow: hidden; }
+.searchbar {
+  display: flex; align-items: center; gap: 10px;
+  margin: 2px var(--pad) 10px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in oklch, var(--bg-soft) 80%, transparent);
+}
+.searchbar:focus-within { border-color: color-mix(in oklch, var(--copper) 65%, transparent); }
+.searchbar svg { flex: none; width: 15px; height: 15px; stroke: var(--ink-faint); }
+.searchbar input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+  color: var(--ink); font: 500 .95rem var(--sans);
+}
+.searchbar input::placeholder { color: var(--ink-faint); }
+.searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search-count { font-size: .72rem; color: var(--copper); white-space: nowrap; font-weight: 700; letter-spacing: .06em; }
+
+/* category rail */
+.rail {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px var(--pad) 12px;
+  scrollbar-width: none; scroll-snap-type: x proximity;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.rail::-webkit-scrollbar { display: none; }
+.pill {
+  flex: none; scroll-snap-align: center;
+  display: inline-flex; align-items: baseline; gap: 7px;
+  padding: 8px 15px; border-radius: 999px;
+  font: 600 .8rem/1 var(--sans); letter-spacing: .02em; color: var(--ink-dim);
+  text-decoration: none; white-space: nowrap;
+  border: 1px solid var(--line);
+  transition: color .3s, opacity .3s;
+}
+.pill i { font: italic 500 .68rem var(--serif); color: var(--ink-faint); font-style: italic; }
+.pill.dim { opacity: .3; pointer-events: none; }
+.pill.active {
+  color: var(--ink);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg-soft), var(--bg-soft)) padding-box,
+    conic-gradient(from var(--a), transparent 0%, var(--copper) 18%, var(--gold) 26%, transparent 42%, transparent 58%, var(--copper) 78%, transparent 100%) border-box;
+  animation: spin-a 5s linear infinite;
+}
+.pill.active i { color: var(--copper); }
+@keyframes spin-a { to { --a: 360deg } }
+
+/* ============ HERO ============ */
+.hero {
+  min-height: calc(96svh - var(--topbar-h));
+  display: grid; place-items: center; text-align: center;
+  padding: 40px var(--pad) 80px; position: relative;
+}
+.hero-eyebrow {
+  font-size: .72rem; font-weight: 700; letter-spacing: .42em; text-transform: uppercase;
+  color: var(--copper); margin-bottom: 18px;
+}
+.hero h1 { line-height: 0; }
+.hero-logo {
+  width: min(76vw, 420px); height: auto;
+  filter: drop-shadow(0 10px 44px rgb(0 0 0 / .55));
+}
+.hero .sub {
+  margin-top: 20px; font-family: var(--serif); font-style: italic;
+  font-size: clamp(1.05rem, 3.6vw, 1.5rem); color: var(--ink-dim); text-wrap: balance;
+}
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 38px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 14px 26px; border-radius: 999px; text-decoration: none;
+  font: 700 .82rem var(--sans); letter-spacing: .08em; text-transform: uppercase;
+  transition: transform .2s, box-shadow .3s, background .3s;
+}
+.btn:active { transform: scale(.96) }
+.btn-solid {
+  background: linear-gradient(120deg, var(--copper), var(--gold));
+  color: oklch(18% 0.03 55);
+  box-shadow: 0 8px 32px color-mix(in oklch, var(--copper) 30%, transparent);
+}
+.btn-ghost { border: 1px solid var(--line); color: var(--ink-dim); }
+.btn-ghost:hover { border-color: var(--copper); color: var(--ink); }
+.scroll-cue {
+  position: absolute; bottom: 26px; left: 50%; translate: -50% 0;
+  width: 22px; height: 36px; border: 1.5px solid var(--ink-faint); border-radius: 12px;
+}
+.scroll-cue::after {
+  content: ""; position: absolute; top: 6px; left: 50%; translate: -50% 0;
+  width: 3px; height: 7px; border-radius: 3px; background: var(--copper);
+  animation: cue 1.8s ease-in-out infinite;
+}
+@keyframes cue { 0% { transform: translateY(0); opacity: 1 } 70% { transform: translateY(12px); opacity: 0 } 100% { opacity: 0 } }
+
+/* hero entrance */
+@supports (interpolate-size: allow-keywords) { html { interpolate-size: allow-keywords; } }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); filter: blur(10px) } }
+.hero > * { animation: rise 1s cubic-bezier(.2,.7,.2,1) both; }
+.hero > *:nth-child(2) { animation-delay: .08s } .hero > *:nth-child(3) { animation-delay: .16s }
+.hero > *:nth-child(4) { animation-delay: .24s } .hero > *:nth-child(5) { animation-delay: .32s }
+
+/* ============ IMAGE BANDS (parallax via view-timeline) ============ */
+.band {
+  position: relative; height: clamp(240px, 52svh, 480px); overflow: clip;
+  margin: 10px 0 0;
+}
+.band img {
+  width: 100%; height: 126%; object-fit: cover; object-position: center;
+}
+@supports (animation-timeline: view()) {
+  .band img {
+    animation: para linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  @keyframes para { from { transform: translateY(-11%) } to { transform: translateY(0%) } }
+}
+.band::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--bg) 0%, transparent 22%, transparent 70%, var(--bg) 100%);
+}
+.band .tag {
+  position: absolute; z-index: 2; left: var(--pad); bottom: 26px;
+  font-family: var(--serif); font-style: italic; font-size: clamp(1.3rem, 5vw, 2.2rem);
+  color: var(--ink); text-shadow: 0 2px 24px rgb(0 0 0 / .7);
+}
+.band .tag b { display: block; font-family: var(--sans); font-style: normal; font-weight: 700;
+  font-size: .68rem; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+
+/* ============ MENU SECTIONS ============ */
+main { position: relative; z-index: 1; }
+section.cat {
+  container-type: inline-size; container-name: sec;
+  padding: clamp(48px, 9vw, 110px) var(--pad) 8px;
+  scroll-margin-top: calc(var(--topbar-h) + 14px);
+  max-width: 1080px; margin-inline: auto;
+}
+.cat-head { position: relative; margin-bottom: clamp(26px, 5vw, 44px); }
+.cat-idx {
+  position: absolute; top: -.62em; left: -.06em; z-index: -1;
+  font-family: var(--serif); font-size: clamp(4.6rem, 17vw, 8.5rem); font-weight: 300;
+  color: transparent; -webkit-text-stroke: 1px color-mix(in oklch, var(--copper) 32%, transparent);
+  line-height: 1; user-select: none;
+}
+.cat-head h2 {
+  font-family: var(--serif); font-weight: 500; font-variation-settings: "opsz" 100;
+  font-size: clamp(2.1rem, 8.4vw, 3.6rem); line-height: 1.05; text-wrap: balance;
+}
+.cat-head .en {
+  margin-top: 8px; font-size: .7rem; font-weight: 700; letter-spacing: .38em;
+  text-transform: uppercase; color: var(--copper);
+}
+.cat-head .en::before { content: "—— "; color: var(--ink-faint); letter-spacing: 0; }
+
+.dishes { display: grid; gap: 4px 56px; }
+@container sec (min-width: 760px) { .dishes { grid-template-columns: 1fr 1fr; } }
+
+.dish { padding: 15px 2px 16px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 7%, transparent); }
+.dish-top { display: flex; align-items: baseline; gap: 10px; }
+.dish-name { font-weight: 700; font-size: .98rem; letter-spacing: .01em; text-wrap: pretty; }
+sup.frz { color: var(--frost); font-size: .62em; margin-left: 2px; opacity: .9; }
+footer .fnote .frz { color: var(--frost); font-weight: 700; }
+.dish-dots { flex: 1; border-bottom: 1px dotted color-mix(in oklch, var(--ink) 26%, transparent); translate: 0 -4px; min-width: 18px; }
+.dish-price {
+  font-family: var(--serif); font-weight: 600; font-size: 1.12rem; color: var(--gold);
+  white-space: nowrap;
+}
+.dish-price small { font: 600 .62rem var(--sans); color: var(--ink-faint); letter-spacing: .1em; margin-left: 3px; text-transform: uppercase; }
+.dish-meta { margin-top: 5px; font-size: .82rem; color: var(--ink-dim); max-width: 58ch; text-wrap: pretty; }
+.dish-w {
+  display: inline-block; margin-right: 8px; font-size: .68rem; font-weight: 800;
+  letter-spacing: .12em; color: var(--copper); text-transform: uppercase;
+}
+.dish-alg { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.alg {
+  font-size: .58rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--ink-faint); border: 1px solid color-mix(in oklch, var(--ink) 14%, transparent);
+  padding: 3px 8px; border-radius: 999px; transition: color .3s, border-color .3s;
+}
+.dish:hover .alg { color: var(--copper); border-color: color-mix(in oklch, var(--copper) 40%, transparent); }
+
+/* dish reveal — scroll-driven, only where supported */
+@supports (animation-timeline: view()) {
+  .dish {
+    animation: dish-in ease both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 32%;
+  }
+  @keyframes dish-in {
+    from { opacity: 0; transform: translateY(26px); filter: blur(5px) }
+  }
+}
+
+/* searching state */
+body.searching .band, body.searching .hero { display: none; }
+section.cat.hide, .dish.hide { display: none; }
+.empty {
+  display: none; text-align: center; padding: 90px var(--pad);
+  font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--ink-dim);
+}
+.empty b { display: block; font-family: var(--sans); font-style: normal; font-weight: 800;
+  font-size: .72rem; letter-spacing: .4em; text-transform: uppercase; color: var(--copper); margin-bottom: 14px; }
+body.searching .empty.show { display: block; }
+
+/* ============ TO-TOP FAB ============ */
+.to-top {
+  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 70;
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(130deg, var(--copper), var(--gold)); color: oklch(18% 0.03 55);
+  box-shadow: 0 10px 30px color-mix(in oklch, var(--copper) 35%, transparent);
+  opacity: 0; translate: 0 14px; pointer-events: none;
+  transition: opacity .4s, translate .4s;
+}
+.to-top.show { opacity: 1; translate: 0 0; pointer-events: auto; }
+.to-top svg { width: 18px; height: 18px; }
+
+/* ============ FOOTER ============ */
+footer {
+  margin-top: 90px; padding: 60px var(--pad) calc(46px + env(safe-area-inset-bottom));
+  text-align: center; border-top: 1px solid var(--line);
+  background: color-mix(in oklch, var(--bg) 65%, transparent);
+}
+footer .flogo { font-family: var(--serif); font-size: 2rem; font-style: italic; color: var(--ink); }
+footer .fnote { margin-top: 14px; font-size: .76rem; color: var(--ink-faint); letter-spacing: .04em; }
+footer .fnote b { color: var(--copper); font-weight: 700; }
+footer .fmini { margin-top: 26px; font-size: .68rem; color: color-mix(in oklch, var(--ink) 22%, transparent); letter-spacing: .18em; text-transform: uppercase; }
+.flegend {
+  margin: 18px auto 0; max-width: 660px;
+  font-size: .64rem; line-height: 2; letter-spacing: .05em; color: var(--ink-faint);
+}
+.flegend b { color: var(--ink-dim); font-weight: 700; }
+footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .dish, .band img, .hero > * { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+</style>
 </head>
 <body>
-  <!-- HERO -->
-  <header class="hero">
-    <div class="langtoggle" id="langtoggle" role="group" aria-label="Limbă / Language"></div>
-    <div class="hero__inner">
-      <p class="hero__eyebrow" id="hero-eyebrow">Restaurant</p>
-      <h1 class="hero__title">Fario</h1>
-      <p class="hero__tagline" id="hero-tagline"></p>
-      <a class="hero__rating" id="hero-rating" target="_blank" rel="noopener"></a>
-      <div class="hero__hours" id="hero-hours"></div>
-      <div class="hero__actions" id="hero-actions"></div>
-      <a class="hero__scroll" id="hero-scroll" href="#meniu">Vezi meniul ↓</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand-row">
+    <a class="logo" href="#top" aria-label="Fario — sus">
+      <img src="img/logo.png" alt="Fario — On the good way">
+    </a>
+    <button class="search-btn" id="searchBtn" aria-expanded="false" aria-label="Caută în meniu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    </button>
+  </div>
+  <div class="searchwrap" id="searchWrap">
+    <div>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="searchInput" placeholder="Caută preparat, ingredient…" autocomplete="off" enterkeyhint="search">
+        <span class="search-count" id="searchCount"></span>
+      </div>
     </div>
-  </header>
+  </div>
+  <nav class="rail" id="rail" aria-label="Categorii meniu"></nav>
+</header>
 
-  <!-- STICKY CATEGORY NAV + LANGUAGE TOGGLE -->
-  <nav class="catnav" id="catnav" aria-label="Categorii meniu">
-    <button class="catnav__edge catnav__edge--left" id="nav-prev" type="button" aria-label="Înapoi" hidden>‹</button>
-    <div class="catnav__track" id="catnav-track"></div>
-    <button class="catnav__edge catnav__edge--right" id="nav-next" type="button" aria-label="Înainte" hidden>›</button>
-  </nav>
+<main id="top">
+  <div class="hero">
+    <p class="hero-eyebrow">Restaurant · Bunești, Cluj</p>
+    <h1><img class="hero-logo" src="img/logo.png" alt="Fario — On the good way" fetchpriority="high"></h1>
+    <div class="hero-info">
+      <a class="info" href="https://www.google.com/maps/search/?api=1&query=Fario+Restaurant%2C+Strada+Principal%C4%83+310A%2C+Bune%C8%99ti" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        Str. Principală 310A, Bunești
+      </a>
+      <a class="info" href="tel:+40722845149">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+        0722 845 149
+      </a>
+      <a class="info" href="tel:+40264212425">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+        0264 212 425
+      </a>
+      <span class="info">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        L–J 09–22 · V 09–22:30 · S 10–22:30 · D 10–22
+      </span>
+      <a class="info" href="https://www.google.com/maps/search/?api=1&query=Fario+Restaurant%2C+Strada+Principal%C4%83+310A%2C+Bune%C8%99ti" target="_blank" rel="noopener">
+        <svg class="stars" viewBox="0 0 120 24" role="img" aria-label="4,5 stele din 5">
+          <defs>
+            <path id="star" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/>
+            <clipPath id="stars45"><rect width="108" height="24"/></clipPath>
+          </defs>
+          <g class="s-empty"><use href="#star" x="0"/><use href="#star" x="24"/><use href="#star" x="48"/><use href="#star" x="72"/><use href="#star" x="96"/></g>
+          <g class="s-full" clip-path="url(#stars45)"><use href="#star" x="0"/><use href="#star" x="24"/><use href="#star" x="48"/><use href="#star" x="72"/><use href="#star" x="96"/></g>
+        </svg>
+        <b>2.793</b> recenzii Google
+      </a>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#starter">Explorează meniul</a>
+      <a class="btn btn-ghost" href="#vin">Vinuri &amp; băuturi</a>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"></div>
+  </div>
 
-  <main id="meniu">
-    <div class="menu" id="menu"></div>
+  <div class="band">
+    <img src="img/hero.webp" alt="Masa restaurantului Fario" loading="eager" fetchpriority="high">
+    <p class="tag"><b>Bun venit</b>Masa este întinsă.</p>
+  </div>
 
-    <!-- ALLERGEN LEGEND -->
-    <section class="legend" id="legend">
-      <h2 class="legend__title">Alergeni</h2>
-      <p class="legend__intro">Conform Directivei 2000/13/CE. „*” = produs congelat.</p>
-      <ul class="legend__list" id="legend-list"></ul>
-    </section>
-  </main>
+  <div id="menu"></div>
 
-  <!-- FOOTER / CONTACT -->
-  <footer class="footer" id="contact">
-    <h2 class="footer__title">Fario</h2>
-    <div class="footer__grid" id="footer-grid"></div>
-    <p class="footer__small">YOCHANA HAUS S.R.L. · CUI 26970672 · J12/821/2010</p>
-  </footer>
+  <div class="empty" id="empty">
+    <b>Niciun rezultat</b>
+    Nu am găsit nimic pentru căutarea ta.<br>Încearcă „pizza", „păstrăv" sau „fistic".
+  </div>
+</main>
 
-  <button class="totop" id="totop" aria-label="Sus" hidden>↑</button>
+<button class="to-top" id="toTop" aria-label="Înapoi sus">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+</button>
 
-  <script src="menu-data.js"></script>
-  <script src="app.js"></script>
+<footer>
+  <img class="flogo-img" src="img/logo.png" alt="Fario — On the good way">
+  <p class="fnote"><b class="frz">✻</b> steluța albastră = produs congelat &nbsp;·&nbsp; Prețurile sunt exprimate în lei (RON)</p>
+  <p class="fnote">Alergenii sunt derivați automat din ingredientele declarate — pentru informații complete, adresați-vă echipei.</p>
+  <p class="flegend">
+    <b>Gluten</b> — cereale/lupin cu conținut de gluten · <b>Crustacee</b> · <b>Ouă</b> — și produse derivate ·
+    <b>Pește</b> — și produse derivate · <b>Soia</b> — și produse derivate ·
+    <b>Lapte</b> — și produse derivate (inclusiv lactoză) · <b>Fructe nucifere</b> — migdale, alune, nuci, fistic ·
+    <b>Țelină</b> — și produse derivate · <b>Muștar</b> — și produse derivate ·
+    <b>Susan</b> — semințe de susan și produse derivate · <b>Sulfiți</b> — dioxid de sulf și sulfiți
+  </p>
+  <p class="fmini">Meniu digital · Fario · On the good way</p>
+</footer>
+
+<script>
+/* ================================================================
+   WEBGL — molten copper smoke (domain-warped fbm), touch reactive
+================================================================ */
+(() => {
+  const canvas = document.getElementById('gl');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' })
+          || canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  if (!gl) return; // CSS gradient fallback remains
+
+  const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
+  const fs = `
+  precision highp float;
+  uniform vec2 uRes; uniform float uT; uniform vec2 uPtr; uniform float uPtrF; uniform float uScroll;
+
+  float hash(vec2 p){
+    p = fract(p * vec2(234.34, 435.345));
+    p += dot(p, p + 34.23);
+    return fract(p.x * p.y);
+  }
+  float noise(vec2 p){
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f*f*(3.-2.*f);
+    return mix(mix(hash(i), hash(i+vec2(1,0)), u.x),
+               mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+  }
+  float fbm(vec2 p){
+    float v = 0., a = .55;
+    mat2 r = mat2(.8,.6,-.6,.8);
+    for(int i=0;i<5;i++){ v += a*noise(p); p = r*p*2.02; a *= .5; }
+    return v;
+  }
+  void main(){
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 p = uv; p.x *= uRes.x/uRes.y;
+    float t = uT * .045;
+
+    // domain-warped smoke
+    vec2 q = vec2(fbm(p*1.5 + t), fbm(p*1.5 + vec2(5.2,1.3) - t*.7));
+    vec2 r = vec2(fbm(p*1.5 + 2.2*q + vec2(1.7,9.2) + t*1.3),
+                  fbm(p*1.5 + 2.2*q + vec2(8.3,2.8) - t*.9));
+    float f = fbm(p*1.5 + 2.4*r);
+
+    // palette: near-black -> ember brown -> copper -> gold
+    vec3 c0 = vec3(.050,.036,.030);
+    vec3 c1 = vec3(.196,.098,.058);
+    vec3 c2 = vec3(.530,.270,.135);
+    vec3 c3 = vec3(.870,.640,.360);
+    vec3 col = mix(c0, c1, smoothstep(.15,.55,f));
+    col = mix(col, c2, smoothstep(.45,.78,f) * length(q)*.9);
+    col = mix(col, c3, smoothstep(.68,.96,f*f + .18*r.x));
+
+    // touch glow
+    vec2 pp = uPtr; pp.x *= uRes.x/uRes.y;
+    float d = distance(p, pp);
+    col += vec3(.62,.36,.16) * exp(-d*5.5) * .30 * uPtrF;
+
+    // scroll drifts the palette warmer
+    col *= 1. + uScroll*.22;
+
+    // vignette + top glow
+    float vig = smoothstep(1.25,.35,distance(uv, vec2(.5,.62)));
+    col *= mix(.55,1.,vig);
+    col += vec3(.10,.05,.02) * smoothstep(.65,1.,uv.y) * .5;
+
+    // filmic-ish tone + global dim for text readability
+    col = col/(1.+col*.35);
+    col *= .62;
+    gl_FragColor = vec4(col,1.);
+  }`;
+
+  function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog,'uRes'), uT = gl.getUniformLocation(prog,'uT'),
+        uPtr = gl.getUniformLocation(prog,'uPtr'), uPtrF = gl.getUniformLocation(prog,'uPtrF'),
+        uScroll = gl.getUniformLocation(prog,'uScroll');
+
+  const SCALE = .6; // render below native res — it's soft smoke anyway
+  function resize(){
+    const dpr = Math.min(devicePixelRatio || 1, 1.5) * SCALE;
+    canvas.width  = Math.max(2, innerWidth  * dpr | 0);
+    canvas.height = Math.max(2, innerHeight * dpr | 0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  resize(); addEventListener('resize', resize, { passive: true });
+
+  let px = .5, py = .62, tx = .5, ty = .62, pf = 0, tpf = 0;
+  addEventListener('pointermove', e => {
+    tx = e.clientX / innerWidth; ty = 1 - e.clientY / innerHeight; tpf = 1;
+  }, { passive: true });
+  addEventListener('pointerleave', () => tpf = 0);
+
+  const t0 = performance.now();
+  let raf;
+  function frame(now){
+    px += (tx - px) * .06; py += (ty - py) * .06; pf += (tpf - pf) * .04;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uT, (now - t0) / 1000);
+    gl.uniform2f(uPtr, px, py);
+    gl.uniform1f(uPtrF, pf);
+    gl.uniform1f(uScroll, max > 0 ? scrollY / max : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduced) raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (reduced) return;
+    if (document.hidden) cancelAnimationFrame(raf);
+    else raf = requestAnimationFrame(frame);
+  });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); });
+})();
+</script>
+<script>
+/* ================================================================
+   MENU DATA — [name, weight, description, price, frozen]
+================================================================ */
+const MENU = [
+{id:'starter', ro:'Starter', en:'Starters', items:[
+ ['Platou mezeluri și brânzeturi nobile cu fructe','450 gr','gorgonzola, parmezan, cheddar, gouda, ementaler, ventricina, salam italian, fructe, nuci, dulceață merișoare','68'],
+ ['Cașcaval pane','170 gr','ouă, cașcaval, pesmet','31'],
+]},
+{id:'mic-dejun', ro:'Mic dejun', en:'Breakfast', items:[
+ ['Mic dejun continental','300 gr','ouă scrambled, pâine prăjită, cremă brânză, feta, ceapă verde, avocado, somon fume (sau prosciutto crudo), mix semințe, rodie','39'],
+ ['Omletă țărănească','250 gr','ouă, cârnați, ciuperci, ardei, cașcaval, pătrunjel','29'],
+ ['Omletă cu șuncă și cașcaval','200 gr','ouă, șuncă, cașcaval, pătrunjel','27'],
+ ['Breakfast englezesc','300 gr','ouă, cârnați, bacon, fasole în sos tomat, pâine prăjită','33'],
+ ['Mic dejun tradițional','120/150/50 gr','ouă ochiuri, slăninuță, cartofi pai sau aurii la alegere cu mix brânză','35',2],
+]},
+{id:'sandwich', ro:'Sandwich', en:'Sandwiches', items:[
+ ['Sandwich cu șnițel de pui și mozzarella','350 gr','pâine homemade, șnițel vienez de pui, mozzarella, varză, roșii, mix salată, sos roșii, maioneză','32'],
+ ['Sandwich cu philadelphia, cotto și mozzarella','320 gr','pâine homemade, prosciutto cotto, cremă brânză, mix salată, roșii','32'],
+]},
+{id:'salate-speciale', ro:'Salate speciale', en:'Special salads', items:[
+ ['Salată Burrata','350 gr','mix salată verde, roșii, roșii cherry, avocado, rucola, burrata, pesto, fistic zdrobit, dressing ulei de măsline și lămâie, bruschete','43'],
+ ['Salată fitness','300 gr','mix salată verde, roșii, castraveți, morcov, varză, avocado, piept de pui grill, mix semințe, dressing de iaurt, bruschete','39'],
+ ['Salată vieneză','450 gr','mix salată verde, roșii, castraveți, morcov, varză, ardei, ceapă, șnițel vienez de pui, avocado, dressing ulei de măsline și lămâie, bruschete','39'],
+ ['Salată Atena','450 gr','mix salată verde, roșii, castraveți, măsline, piept de pui, brânză feta, sos alb cu parmezan, crutoane, bruschete','39'],
+ ['Salată crudo','450 gr','mix salată verde, rucola, roșii, castraveți, prosciutto crudo, parmezan, dressing ulei de măsline și lămâie, oregano, bruschete','39'],
+ ['Salată Grecia','450 gr','mix salată verde, roșii, castraveți, gogoșari, ceapă, brânză feta, oregano, dressing ulei de măsline și lămâie, bruschete','39'],
+ ['Salată Hawaii','450 gr','mix salată verde, roșii, castraveți, piept de pui, gogoșari, ciuperci, ananas, dressing sos alb, bruschete','39'],
+]},
+{id:'salate', ro:'Salate', en:'Salads', items:[
+ ['Salată de varză','170 gr','','10'],
+ ['Salată de varză cu roșii','200 gr','','11'],
+ ['Salată asortată de legume','200 gr','roșii, castraveți, ardei, ceapă','12'],
+ ['Salată de ardei copți','180 gr','','12'],
+ ['Salată de sfeclă roșie','160 gr','','10'],
+ ['Salată de murături','160 gr','','10',0,'mustar'],
+ ['Salată coleslaw','150 gr','varză albă și roșie, morcovi, țelină, maioneză','10'],
+]},
+{id:'ciorbe', ro:'Ciorbe', en:'Soups', items:[
+ ['Ciorbă de burtă','350 ml / 90 gr','burtă de vită, smântână, usturoi','27',0,'gluten'],
+ ['Ciorbă țărănească de vită','300 ml / 100 gr / 50 gr','carne de vită, legume asortate, sos tomate, pătrunjel','27',0,'telina'],
+ ['Ciorbă de fasole boabe cu ciolan','350 ml / 90 gr','ciolan de porc afumat, fasole uscată, legume, smântână','27',0,'telina'],
+ ['Ciorbă rădăuțeană','350 ml / 90 gr','piept de pui, smântână, usturoi, legume asortate, pătrunjel','27',0,'gluten telina'],
+ ['Ciorbă a la grec de pui','350 ml / 90 gr','piept de pui, legume, orez, smântână, pătrunjel','26'],
+]},
+{id:'extra', ro:'Extra', en:'Extras', items:[
+ ['Chiflă homemade','70 gr','','3'],
+ ['Focaccia cu rozmarin','270 gr','','15'],
+ ['Focaccia cu parmezan','270 gr','','17'],
+ ['Ardei iute','','','3'],
+ ['Smântână','35 gr','','4'],
+ ['Cremă de usturoi','60 gr','','3'],
+ ['Mujdei cu smântână','60 gr','','4'],
+ ['Salată de ceapă roșie','80 gr','','7'],
+]},
+{id:'pui', ro:'Pui', en:'Chicken', items:[
+ ['Piept de pui la grill','160 gr','','30'],
+ ['Pulpe dezosate de pui la grill','170 gr','','30'],
+ ['Mix grill imperial','190 gr','piept de pui la grill, bacon, cheddar, ciuperci','39'],
+ ['Șnițel vienez de pui','190 gr','piept de pui, ou, pesmet','33'],
+ ['Șnițel parizian de pui','160 gr','piept de pui, ou','33'],
+ ['Piept de pui în crustă cu semințe','190 gr','piept de pui, ou, pesmet, mix de semințe','36',0,'susan'],
+ ['Piept de pui în crustă cu fulgi de migdale','190 gr','piept de pui, ou, pesmet, fulgi de migdale','37'],
+ ['Cordon bleu','220 gr','piept de pui, șuncă, cașcaval, ou, pesmet','41'],
+ ['Piept de pui cu sos de ciuperci și gogoșari','150/250 gr','piept de pui, sos alb, ciuperci, gogoșari, smântână','38'],
+ ['Piept de pui surprise','140/250 gr','piept de pui, sos alb, ceapă, smântână, mozzarella','37'],
+ ['Piept de pui în sos gorgonzola','140/250 gr','piept de pui, sos alb, gorgonzola, smântână','39'],
+ ['Piept de pui cu sos de gorgonzola și nuci','140/250/50 gr','piept de pui, sos alb de smântână, gorgonzola, nuci','41'],
+ ['Escalop de pui cu ciuperci','140/250 gr','piept de pui, ciuperci, șuncă, sos de roșii, smântână','38'],
+ ['Meniu crispy homemade','150/150/50 gr','fâșii de pui crocant, fulgi de porumb, cartofi pai, sosuri','38',2],
+ ['Tigaie picantă cu pui','160/180 gr','piept de pui, legume asortate, sos soia, ardei iute','45'],
+]},
+{id:'porc', ro:'Porc', en:'Pork', items:[
+ ['Cotlet de porc la grill','170 gr','','30'],
+ ['Ceafă de porc la grill','170 gr','','30'],
+ ['Ceafă marinată la tigaie','170 gr','','31',0,'lapte'],
+ ['Mix grill asortat','220 gr','cotlet, ceafă, piept de pui','39'],
+ ['Mușchiuleț de porc la grill','200 gr','','34'],
+ ['Șnițel vienez de porc','180 gr','cotlet, ou, pesmet','33'],
+ ['Șnițel parizian de porc','160 gr','cotlet, ou','33'],
+ ['Cordon bleu','230 gr','cotlet, șuncă, cașcaval, ou, pesmet','41'],
+ ['Mușchiuleț de porc cu sos de piper verde','150/100 gr','mușchiuleț, sos alb de smântână, piper verde','39'],
+ ['Mușchiuleț de porc cu sos de hribi','150/100 gr','mușchiuleț, sos alb de smântână, hribi','41'],
+ ['Cotlet de porc cu sos de ciuperci și cașcaval','140/250 gr','cotlet, ciuperci, sos alb cu smântână, cașcaval','39'],
+ ['Escalop de porc cu ciuperci','140/250 gr','cotlet, șuncă, ciuperci, sos de roșii, smântână','38'],
+ ['Specialitate boierească','','cotlet, piept porc cu os, slănină și șoric','10 / 100 gr'],
+ ['Ceafă haiducească','','ceafă cu os și slănină','10 / 100 gr'],
+]},
+{id:'burger', ro:'Burger', en:'Burgers', items:[
+ ['Burger vită, bacon și cheddar','90/190 gr','chiflă homemade, cartofi pai, chiftea vită, bacon, cheddar, salată, castraveți murați, ceapă roșie, sos burger · cu cartofi pai, pătrunjel și parmezan','54',2],
+ ['Burger cu pui crispy și cheddar','90/100 gr','chiflă homemade, piept pui, fulgi porumb, salată, cheddar, castraveți murați, roșii, sos burger · cu cartofi pai, pătrunjel și parmezan','49',2],
+ ['Burger vită cu camembert pane','90/190/150 gr','chiflă homemade, chiftea vită, camembert pane, parmezan, salată, ceapă, roșii, sos burger · cu cartofi pai, pătrunjel și parmezan','54',2],
+ ['Burger Royal 1, 2, 3','','una din variantele de burgeri de mai sus, acoperit cu sos de brânză cheddar','61'],
+ ['Sos de brânză cheddar','100 gr','','7'],
+]},
+{id:'vita', ro:'Vită', en:'Beef', items:[
+ ['Șnițel vienez de vită','190 gr','vrăbioară de vită, făină, ou, pesmet, sos merișoare','64'],
+ ['Tigaie picantă cu vită','160/80 gr','vrăbioară de vită, legume, sos soia, ardei iute','69'],
+]},
+{id:'traditionale', ro:'Preparate tradiționale', en:'Traditional dishes', img:'grill', tag:['De la grătar','Jar, fum și mămăliguță.'], items:[
+ ['Iahnie de fasole cu ciolan afumat','600/400 gr','fasole uscată boabe, mix de legume, ciolan de porc afumat','61',0,'gluten telina'],
+ ['Tochitură moldovenească cu mămăliguță','600 gr','pulpă, piept, slănină, cârnați de porc, mămăliguță, ou, brânză, murături','57',0,'mustar'],
+ ['Costițe de porc glazurate','410/200/50 gr','costiță porc, cartofi wedges, sos bbq','61'],
+ ['Platou tradițional','650 gr','cartofi pai, rulou de pui, cordon bleu pui, ceafă de porc la grill, piept de pui la grill, caș pane, legume','63',2,'gluten oua lapte'],
+ ['Platou țărănesc','650 gr','cartofi cu legume la tigaie, ceafă de porc la grill, piept de pui la grill, mititei, cârnați, bacon, murături, muștar','63'],
+ ['Platou haiducesc','600 gr','ciolan de porc afumat, scăriță de porc, cârnați grill la tavă, cartofi pai, murături, sosuri','63',2,'mustar'],
+ ['Mămăliguță tradițională','600 gr','mix de brânză, parmezan, smântână, bacon, cârnați afumați, slăninuță','39'],
+ ['Mititei la grătar','50 gr / buc.','','9'],
+]},
+{id:'peste', ro:'Pește', en:'Fish', items:[
+ ['Păstrăv la tigaie în făină de porumb','','păstrăv, făină de porumb','14 / 100 gr',2],
+ ['File de șalău în crustă cu susan','250 gr','șalău, ou, susan, pesmet','39',2],
+ ['Păstrăv la grătar','','păstrăv','14 / 100 gr',2],
+]},
+{id:'garnituri', ro:'Garnituri', en:'Sides', items:[
+ ['Cartofi pai','150 gr','','12',1],
+ ['Cartofi pai și mozzarella','175 gr','','14',3],
+ ['Cartofi pai cu parmezan și pătrunjel','180 gr','','17',3],
+ ['Cartofi pai dulci','150 gr','','17',1],
+ ['Cartofi wedges','150 gr','','12',1],
+ ['Cartofi aurii','200 gr','','12'],
+ ['Cartofi pai dulci cu parmezan și pătrunjel','180 gr','','23'],
+ ['Cartofi țărănești cu bacon și ceapă caramelizată','300 gr','','16'],
+ ['Cartofi piure','200 gr','cartofi, unt','14'],
+ ['Cartofi piure cu trufe','','trufe, cartofi, unt','16'],
+ ['Orez basmati cu unt și pătrunjel','150 gr','orez basmati, unt, pătrunjel','12'],
+ ['Legume sote','200 gr','','14'],
+ ['Legume de sezon la grătar','','vinete, dovlecei, ciuperci, ceapă, roșii, dressing ulei măsline, usturoi, pătrunjel','16'],
+ ['Mămăligă','450 gr','făină mălai, apă, sare','11'],
+]},
+{id:'paste', ro:'Paste', en:'Pasta', img:'pasta', tag:['Fatti a mano','Sosuri lente, parmezan mult.'], items:[
+ ['Spaghete Carbonara','400 gr','pancetta, ou, parmezan, smântână dulce','39'],
+ ['Spaghete Formaggi','400 gr','gorgonzola, parmezan, mascarpone, smântână dulce','37'],
+ ['Spaghete cu ciuperci și fulgi de migdale','400 gr','ciuperci, smântână dulce, migdale fulgi, parmezan','37'],
+ ['Penne cu roșii și busuioc','350 gr','sos de roșii, busuioc','37'],
+ ['Penne Bolognese','400 gr','parmezan, sos ragu, mix carne de vită și porc','38'],
+ ['Penne Pasticciato','400 gr','sos ragu, mix carne de vită și porc, smântână dulce, parmezan','39'],
+ ['Penne Alla Arrabbiata','350 gr','parmezan, sos de roșii, chilli, usturoi, pătrunjel verde','37'],
+ ['Penne al Tonno','400 gr','ton, sos de roșii, capere, ceapă, anchoa','38'],
+ ['Penne Alfredo','400 gr','piept de pui, parmezan, smântână dulce','39'],
+ ['Tagliatelle cu creveți și spanac în sos alb','550 gr','creveți, spanac, smântână dulce, roșii cherry','54',2],
+ ['Tagliatelle cu vită și cremă trufe','600 gr','mușchi de vită, unt, smântână dulce, cremă de trufe','62'],
+ ['Tagliatelle cu sos pesto','350 gr','sos pesto, parmezan, busuioc','38'],
+ ['Tagliatelle cu vită și sos pesto','550 gr','mușchi de vită, unt, sos pesto, parmezan, busuioc','61'],
+ ['Tagliatelle cu somon afumat','550 gr','somon afumat, smântână dulce','54'],
+]},
+{id:'pizza', ro:'Pizza', en:'Pizza', img:'pizza', tag:['Din cuptorul cu lemne','Aluat maturat, crustă blisterată.'], items:[
+ ['Caprese','600 gr','pomodoro, mozzarella, roșii cherry, rucola, parmezan','37'],
+ ['Capricciosa','560 gr','pomodoro, mozzarella, salam, cabanos, ciuperci, măsline','38'],
+ ['Canibale','650 gr','pomodoro, mozzarella, salam, șuncă, bacon, cabanos, salam chorizo, măsline','39'],
+ ['Carbonara','550 gr','pomodoro, mozzarella, bacon, gorgonzola','39'],
+ ['Carbonara Specială','550 gr','pomodoro, mozzarella, bacon, gorgonzola, ceapă, ardei iute','39'],
+ ['Prosciutto','550 gr','pomodoro, șuncă, mozzarella','38'],
+ ['Prosciutto Funghi','560 gr','pomodoro, șuncă, mozzarella, ciuperci','39'],
+ ['Prosciutto Crudo','700 gr','pomodoro, prosciutto crudo, ciuperci, gorgonzola, mozzarella','39'],
+ ['Crudo & Rucola','600 gr','pomodoro, mozzarella, prosciutto crudo, roșii, rucola','39'],
+ ['Bianco','600 gr','mozzarella, prosciutto crudo, ciuperci, roșii cherry','38'],
+ ['Porchini','600 gr','pomodoro, mozzarella, șunculiță de porc, ciuperci de pădure, ciuperci','39'],
+ ['Picantă','650 gr','pomodoro, mozzarella, bacon, salam chorizo, ardei iute','39'],
+ ['Mexicana','680 gr','pomodoro, mozzarella, șuncă, gogoșari, salam chorizo, ciuperci, porumb','39'],
+ ['Quattro Stagioni','550 gr','pomodoro, mozzarella, salam, șuncă, ciuperci, măsline','39'],
+ ['Quattro Formaggi','450 gr','mozzarella, parmezan, gorgonzola, brânză topită','39'],
+ ['Quattro Formaggi cu roșii și rucola','450 gr','pomodoro, mozzarella, parmezan, gorgonzola, brânză topită, roșii cherry, rucola','39'],
+ ['Verde Eleganza','550 gr','unt, mozzarella, roșii uscate felii, rucola, parmezan, pesto','38'],
+ ['Salami','540 gr','pomodoro, mozzarella, diverse sortimente de salam','39'],
+ ['Napoletana','600 gr','pomodoro, mozzarella, salam, șuncă, bacon, cabanos, porumb, ciuperci, măsline','39'],
+ ['Carciofi','750 gr','pomodoro, mozzarella, șuncă, salam picant, anghinare marinată','39'],
+ ['Calzone (închisă)','750 gr','pomodoro, mozzarella, șuncă, ciuperci, bacon','39'],
+ ['Hawaii','560 gr','pomodoro, mozzarella, șuncă, ananas','38'],
+ ['Țărănească','560 gr','pomodoro, mozzarella, salam, cârnați, ciuperci, măsline, porumb, ardei iute','38'],
+ ['Rustică','550 gr','pomodoro, mozzarella, salam, șuncă, ciuperci, bacon, măsline, ceapă, usturoi','38'],
+ ['Chicken','550 gr','pomodoro, mozzarella, piept pui','38'],
+ ['Chicken Suprem','750 gr','pomodoro, mozzarella, piept pui, șuncă, ciuperci, gorgonzola','39'],
+ ['Delicips pui','700 gr','pomodoro, mozzarella, cartofi pai, piept pui, ciuperci, usturoi, porumb','39',2],
+ ['Tonno','560 gr','pomodoro, mozzarella, ton, porumb','39'],
+ ['Pescara','700 gr','pomodoro, mozzarella, porumb, ceapă, ton, somon afumat','39'],
+ ['Margherita','460 gr','pomodoro, busuioc, mozzarella','39'],
+ ['Junior','350 gr','salam, șuncă, porumb, mozzarella','34'],
+ ['Picante con formaggio','700 gr','pomodoro, șuncă, ciuperci, salam chorizo, brânză philadelphia, gorgonzola, mozzarella','39'],
+ ['Vegetariană','550 gr','pomodoro, mozzarella, ceapă, ciuperci, măsline, porumb, roșii, legume de sezon','37'],
+ ['Pizza Casei','750 gr','pomodoro, piept de pui, șunculiță, cabanos, gorgonzola, ciuperci, gogoșari, roșii cherry, mozzarella','39'],
+ ['Pizza la metru','2400 gr','combină până la 4 sortimente de pizza','135'],
+ ['Pizza la juma\u2019 de metru','1300 gr','combină până la 2 sortimente de pizza','80'],
+ ['Pizza Burrata','650 gr','mozzarella, șuncă, burrata, fistic','49'],
+]},
+{id:'sosuri', ro:'Sosuri', en:'Sauces', items:[
+ ['Sos dulce','','','3'],
+ ['Sos maioneză','','','3'],
+ ['Sos picant','','','3'],
+ ['Sos pomodoro','','','3'],
+]},
+{id:'desert', ro:'Desert', en:'Desserts', img:'dessert', tag:['Dulce final','Papanași, lava cake, pavlova.'], items:[
+ ['Papanași cu dulceață și smântână','350/80/80 gr','făină, ou, brânză vaci, dulceață, smântână','29'],
+ ['Papanași cu ciocolată și frișcă','350/80/80 gr','făină, ou, brânză vaci, ciocolată, frișcă','29'],
+ ['Papanași cu înghețată și frișcă','350/80/80 gr','făină, ou, brânză vaci, înghețată, frișcă','29'],
+ ['Papanași cu fistic și ciocolată albă','350/80/80 gr','făină, brânză vaci, ou, cremă fistic, ciocolată albă','30'],
+ ['Lava Cake cu înghețată','320 gr','chocolate lava cake, înghețată','29'],
+ ['Pavlova roll cu fructe','200 gr','blat de bezea, cremă de mascarpone și frișcă, vanilie, fructe, fulgi de migdale','29'],
+ ['Înghețată','1 glob','','6 / glob'],
+]},
+{id:'waffles', ro:'Waffles', en:'Waffles', items:[
+ ['Choco fruit waffle','330 gr','waffle, cremă ciocolată, fructe de sezon, frișcă','33'],
+ ['White waffle','330 gr','waffle, cremă cu mascarpone, fructe de sezon, ciocolată albă','33'],
+ ['Caramel waffle','330 gr','waffle, cremă ciocolată, caramel sărat, banane, granola mix','34'],
+ ['Raffaello waffle','330 gr','waffle, cremă cu mascarpone, ciocolată albă, fulgi cocos, mix alune, napolitană','34'],
+ ['Snickers waffle','330 gr','waffle, cremă ciocolată, mix sărat de alune, caramel','34'],
+ ['Pistachio waffle','330 gr','waffle, cremă cu fistic, ciocolată albă, fistic','36'],
+ ['Waffle cu mere coapte și înghețată','330 gr','waffle, măr copt, înghețată, frișcă, topping caramel','35'],
+ ['Ice cream waffle','330 gr','','34',0,'oua lapte'],
+]},
+{id:'de-post', ro:'De post', en:'Fasting / Lenten', items:[
+ ['Salată al tonno','450 gr','mix salată verde, roșii cherry, castraveți, ardei roșu, ceapă roșie, măsline, ton, porumb, dressing ulei de măsline și lămâie, bruschete','39'],
+ ['Salată vieneză cu șnițel de soia','450 gr','mix salată verde, avocado, roșii, castraveți, morcovi, varză, ardei, ceapă, șnițel din soia, dressing vinaigrette','33'],
+ ['Mămăliguță cu sos de ciuperci de post','600 gr','','32',0,'gluten'],
+ ['Mămăliguță cu sos de hribi','600 gr','','35'],
+ ['Mămăliguță cu hribi sote și usturoi','600 gr','','37'],
+ ['Cartofi wedges','150 gr','','12',1],
+ ['Cartofi aurii','150 gr','','12'],
+ ['Salată orientală','450 gr','cartofi, ceapă, gogoșari, măsline, ulei, ciuperci, ulei măsline','25'],
+ ['Orez cu legume sote','200/200 gr','','26'],
+ ['Orez cu ciuperci la tigaie','200/150 gr','','26'],
+ ['Orez cu legume de sezon la grătar','300 gr','legume proaspete, usturoi','28'],
+ ['Orez basmati la wok cu legume și sos de soia','350 gr','orez, vinete, ciuperci, dovlecel, morcov, ardei, ghimbir, usturoi, ulei susan, sos soia, pătrunjel, ceapă verde','35'],
+ ['Șnițel de soia în crustă cu migdale','200 gr','','27'],
+ ['File de șalău în crustă cu susan','200 gr','șalău, susan, pesmet','39',1],
+ ['Păstrăv la tigaie / grătar','100 gr','','14',1],
+ ['Penne cu roșii și busuioc','350 gr','paste, sos de roșii, busuioc','37'],
+ ['Penne alla arrabbiata','350 gr','sos de roșii, chili, usturoi, pătrunjel verde','37'],
+ ['Penne al tonno','400 gr','paste, ton, sos roșii, capere, ceapă, anchoa','38'],
+ ['Penne siciliene','400 gr','paste, dovlecel, vinete, ardei, morcov, ciuperci, măsline, roșii cherry, usturoi, oregano, rucola','38'],
+ ['Guacamole cu semințe','250/250 gr','avocado, roșii, usturoi, semințe – servit cu focaccia','38'],
+ ['Pizza vegetariană cu legume','500 gr','','36'],
+ ['Burger vegetal','90/80/150 gr','chiflă homemade, chiftea vegetală, salată, roșie, sos burger, cartofi pai, pătrunjel, tofu','44',1],
+ ['Ciorbă de legume','300/100 gr','legume asortate, orez, verdeață','26',0,'telina'],
+]},
+{id:'bauturi-calde', ro:'Băuturi calde', en:'Hot drinks', img:'drinks', tag:['La bar','Cafea, ceai, cocktailuri.'], items:[
+ ['Espresso','60 ml','','10'],
+ ['Espresso cu frișcă','120 ml','','13'],
+ ['Cappuccino italian','150 ml','','14'],
+ ['Cappuccino vienez','150 ml','','15'],
+ ['Cappuccino spanish','150 ml','','16'],
+ ['Cappuccino pistacchio','250 ml','','20'],
+ ['Cappuccino deco','150 ml','','14'],
+ ['Latte macchiato','250 ml','','20'],
+ ['Flavoured latte','250 ml','vanilie, ciocolată, cocos, caramel, bezele','23'],
+ ['Spanish latte macchiato','250 ml','','23'],
+ ['Classic hot chocolate','250 ml','albă sau neagră','21'],
+ ['Marshmallow hot chocolate','250 ml','','22'],
+ ['Paradise hot chocolate','250 ml','ciocolată, lapte, frișcă','22'],
+ ['Snickers hot chocolate','250 ml','ciocolată, lapte, alune, caramel, frișcă','22'],
+ ['Moca hot chocolate','250 ml','ciocolată, espresso, lapte, frișcă','22'],
+ ['Masala chai latte','250 ml','','21'],
+ ['Matcha latte','250 ml','','21'],
+ ['Ceaiuri','250 ml','căpșuni-mentă / rodie-cireșe / negru / verde / alb / rooibos-verde / mentă / mușețel / plante / simfonia fructelor / ghimbir-lemongrass / măr-scorțișoară','17'],
+ ['Ceai „Vis de iarnă”','350 ml','lămâie, portocală, ghimbir, miere, scorțișoară','22'],
+ ['Vin fiert cu mirodenii și scorțișoară','250 ml','vin, scorțișoară, portocale','22'],
+]},
+{id:'bauturi-reci', ro:'Băuturi reci', en:'Cold drinks', items:[
+ ['Limonadă home made','450 ml','clasică, mentă, ghimbir, căpșuni, zmeură, fructe de pădure, mango, pepene roșu, cireșe, cocos','19'],
+ ['Fresh','250 ml','portocale, grapefruit, mix','17'],
+ ['Pistachio coffee','','espresso, înghețată fistic','21'],
+ ['Snickers coffee','','espresso, înghețată caramel, alune zdrobite','21'],
+ ['Ice coffee cream','350 ml','espresso, lapte rece, înghețată, gheață, frișcă','22'],
+]},
+{id:'sucuri', ro:'Sucuri & răcoritoare', en:'Sodas', items:[
+ ['Coca-Cola','250 ml','','10'],
+ ['Coca-Cola Zero','250 ml','','10'],
+ ['Fanta','250 ml','orange, madness','10'],
+ ['Sprite','250 ml','','10'],
+ ['Schweppes','250 ml','kinley tonic, lemon, mandarin, pink','10'],
+ ['Fuzetea','250 ml','lemongrass, peach hibiscus','10'],
+ ['Cappy nectar','250 ml','portocale, piersici, pere, vișine, portocale roșii','14'],
+ ['Dorna plată / minerală','330 ml','','10'],
+ ['Dorna plată / minerală','500 ml','','8'],
+ ['Dorna plată / minerală','750 ml','','15'],
+ ['Burn','250 ml','','10'],
+]},
+{id:'mocktails', ro:'Cocktails fără alcool', en:'Non-alcoholic cocktails', items:[
+ ['Electric lemonade','350 ml','suc de lămâie, sprite, sirop blue curacao, gheață','23'],
+ ['Classic mojito','350 ml','mentă, zahăr brun, lime, sprite, gheață','23'],
+ ['Raspberry mojito','350 ml','zmeură, mentă, zahăr brun, lime, sprite, gheață','22'],
+ ['Nada colada','350 ml','sirop de cocos, suc de ananas, frișcă lichidă, gheață','23'],
+ ['Rosemary passion','350 ml','sirop de rozmarin, piure de fructul pasiunii, rodie, gheață','23'],
+]},
+{id:'cocktails', ro:'Cocktails cu alcool', en:'Cocktails', items:[
+ ['Hugo','350 ml','vin spumant, sirop de soc, mentă, gheață','25'],
+ ['Classic mojito','350 ml','rom, mentă, zahăr brun, lime, sprite, gheață','25'],
+ ['Raspberry mojito','350 ml','rom, zmeură, mentă, zahăr brun, lime, sprite, gheață','25'],
+ ['Pina colada','350 ml','rom, sirop de cocos, suc de ananas, frișcă lichidă, gheață','25'],
+ ['Aperol spritz','350 ml','aperol, prosecco','25'],
+ ['Strawberry gin & tonic','350 ml','wembley gin, sirop de căpșuni, schweppes tonic, gheață','25'],
+]},
+{id:'bere', ro:'Cidru și bere', en:'Cider & beer', items:[
+ ['Blanc','330 ml','','16'],
+ ['Carlsberg','500 ml','','16'],
+ ['Guinness','440 ml','','19'],
+ ['Bucur brună','350 ml','','16'],
+ ['Bucur blondă','350 ml','','16'],
+ ['Tuborg','500 ml','','16'],
+ ['Carlsberg fără alcool','330 ml','','16'],
+ ['Tuborg fără alcool','330 ml','','16'],
+ ['Ciuc Radler fără alcool','500 ml','','16'],
+ ['Somersby','330 ml','','16'],
+]},
+{id:'spirite', ro:'Coniac, whiskey & vodka', en:'Spirits', items:[
+ ['Boiar','200 ml','','70'],
+ ['Versailles','250 ml','','75'],
+ ['Marele Logofăt','250 ml','','75'],
+ ['Marele Logofăt','500 ml','','140'],
+ ['Legenda Moldovei','200 ml','','70'],
+ ['Legenda Moldovei','500 ml','','140'],
+ ['Boiar','500 ml','','140'],
+ ['Roua Moldovei','100 ml','','40'],
+ ['Tezaur Divin','200 ml','','70'],
+ ['Whiskey Wilson','500 ml','','120'],
+ ['Vodka','500 ml','','160'],
+]},
+{id:'vin', ro:'Vin', en:'Wine', items:[
+ ['Beciul Domnesc','187 ml','alb/roșu/rose – sec/demisec/demidulce','21'],
+ ['Prosecco','200 ml','','36'],
+ ['Muscat','750 ml','alb – dulce','70'],
+ ['Pastoral','750 ml','alb/roșu – licoros/dulce','70'],
+ ['Barriquello','750 ml','roze / roșu sec, Syrah / Saperavi roșu sec','80'],
+ ['Univers','750 ml','roșu sec / alb demisec','80'],
+ ['Perla Neagră Chardonnay','750 ml','demidulce alb','110'],
+ ['Negru Comrat','750 ml','roșu – sec','60'],
+ ['Saperavi Sec','750 ml','roșu – sec','60'],
+ ['Comrat Rose','750 ml','rose – sec/demisec/demidulce','60'],
+ ['Cramele Moldovei','750 ml','alb/roșu – demidulce/demisec','70'],
+ ['Vin spumant Moldova','750 ml','roșu, alb, rose','100'],
+ ['Vin spumant fără alcool','750 ml','','100'],
+ ['Vin de colecție','750 ml','','450'],
+]},
+];
+</script>
+<script>
+/* ================================================================
+   RENDER + SCROLL-SPY + SEARCH
+================================================================ */
+(() => {
+  /* measure real topbar height → scroll offsets stay exact */
+  const topbar = document.querySelector('.topbar');
+  const setTopbarH = () => document.documentElement.style.setProperty('--topbar-h', topbar.offsetHeight + 'px');
+  setTopbarH(); addEventListener('resize', setTopbarH);
+
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const menuEl = document.getElementById('menu');
+  const rail = document.getElementById('rail');
+  const pad2 = n => String(n).padStart(2,'0');
+
+  const priceHTML = p => {
+    const m = p.match(/^(\d+)(.*)$/);
+    return `<span class="dish-price">${m[1]}<small>lei</small>${m[2] ? `<small>${esc(m[2].trim())}</small>` : ''}</span>`;
+  };
+
+  /* ---- allergen engine: EU 14 allergens derived from declared ingredients ---- */
+  const ALLERGENS = [
+    { id: 'gluten',    label: 'Gluten',           kw: ['faina','paine','pesmet','chifla','crutoane','bruschete','blat','spaghete','penne','tagliatelle','paste','napolitana','focaccia','waffle','snitel','pizza','bere'] },
+    { id: 'crustacee', label: 'Crustacee',        kw: ['creveti'] },
+    { id: 'oua',       label: 'Ouă',              kw: ['ou','oua','maioneza','bezea','bezele'] },
+    { id: 'peste',     label: 'Pește',            kw: ['pastrav','salau','ton','somon','anchoa'] },
+    { id: 'soia',      label: 'Soia',             kw: ['soia','tofu'] },
+    { id: 'lapte',     label: 'Lapte',            kw: ['branza','cascaval','mozzarella','parmezan','gorgonzola','cheddar','feta','smantana','mascarpone','burrata','unt','frisca','iaurt','lapte','camembert','philadelphia','ciocolata','inghetata','crema','cas','ementaler','gouda'] },
+    { id: 'coaja',     label: 'Fructe nucifere',  kw: ['nuci','fistic','migdale','alune'] },
+    { id: 'telina',    label: 'Țelină',           kw: ['telina'] },
+    { id: 'mustar',    label: 'Muștar',           kw: ['mustar'] },
+    { id: 'susan',     label: 'Susan',            kw: ['susan'] },
+    { id: 'sulfiti',   label: 'Sulfiți',          kw: ['vin','prosecco','spumant'] },
+  ];
+  const CAT_ALLERGENS = {
+    pizza: ['gluten'], paste: ['gluten','oua'], bere: ['gluten'], vin: ['sulfiti'],
+    waffles: ['oua'], sosuri: ['gluten'],
+  };
+  ALLERGENS.forEach(a => a.rx = a.kw.map(k => new RegExp(`\\b${k}\\b`)));
+  const detectAllergens = (catId, name, desc, extras = []) => {
+    const hay = ' ' + norm(name + ' ' + desc).replace(/faina de porumb|faina malai/g, 'malai') + ' ';
+    const found = ALLERGENS.filter(a => a.rx.some(r => r.test(hay))).map(a => a);
+    [...(CAT_ALLERGENS[catId] || []), ...extras].forEach(id => {
+      if (!found.some(a => a.id === id)) found.push(ALLERGENS.find(a => a.id === id));
+    });
+    return found;
+  };
+
+  /* ---- build sections + pills ---- */
+  let html = '', pills = '';
+  MENU.forEach((cat, i) => {
+    pills += `<a class="pill" href="#${cat.id}" data-cat="${cat.id}"><i>${pad2(i+1)}</i>${esc(cat.ro)}</a>`;
+    if (cat.img) {
+      html += `<div class="band" data-band>
+        <img src="img/${cat.img}.webp" alt="" loading="lazy">
+        <p class="tag"><b>${esc(cat.tag[0])}</b>${esc(cat.tag[1])}</p>
+      </div>`;
+    }
+    html += `<section class="cat" id="${cat.id}" data-cat="${cat.id}">
+      <div class="cat-head">
+        <span class="cat-idx" aria-hidden="true">${pad2(i+1)}</span>
+        <h2>${esc(cat.ro)}</h2>
+        <p class="en">${esc(cat.en)}</p>
+      </div>
+      <div class="dishes">`;
+    cat.items.forEach(it => {
+      const [n, w, d, p, f, x] = it;
+      const alg = detectAllergens(cat.id, n, d, x ? x.split(' ') : []);
+      const algHTML = alg.length
+        ? `<p class="dish-alg">${alg.map(a => `<span class="alg" title="Alergen: ${esc(a.label)}">${esc(a.label)}</span>`).join('')}</p>`
+        : '';
+      // frozen: f===1 → star after the item name (the item itself is frozen);
+      //         f===2 → star inline in the description, right after the frozen ingredient;
+      //         f===3 → star inline in the name, right after the frozen ingredient
+      const FRZ = '<sup class="frz" title="produs congelat">✻</sup>';
+      const descHTML = f === 2
+        ? esc(d).replace(/(cartofi pai|cartofi wedges|creveți|păstrăv|șalău)/g, '$&' + FRZ)
+        : esc(d);
+      const nameHTML = f === 3
+        ? esc(n).replace(/cartofi pai/i, '$&' + FRZ)
+        : esc(n) + (f === 1 ? FRZ : '');
+      html += `<article class="dish" data-q="${norm(esc(n + ' ' + d + ' ' + cat.ro))}">
+        <div class="dish-top">
+          <h3 class="dish-name">${nameHTML}</h3>
+          <span class="dish-dots" aria-hidden="true"></span>
+          ${priceHTML(p)}
+        </div>
+        ${(w || d) ? `<p class="dish-meta">${w ? `<span class="dish-w">${esc(w)}</span>` : ''}${descHTML}</p>` : ''}
+        ${algHTML}
+      </article>`;
+    });
+    html += `</div></section>`;
+  });
+  menuEl.innerHTML = html;
+  rail.innerHTML = pills;
+
+  const sections = [...document.querySelectorAll('section.cat')];
+  const pillMap = new Map([...rail.children].map(p => [p.dataset.cat, p]));
+
+  /* ---- scroll-spy ---- */
+  let activePill = null;
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const pill = pillMap.get(e.target.dataset.cat);
+      if (!pill || pill === activePill) return;
+      activePill?.classList.remove('active');
+      activePill = pill;
+      pill.classList.add('active');
+      pill.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(s => spy.observe(s));
+
+  /* ---- search (with View Transitions where available) ---- */
+  const btn = document.getElementById('searchBtn');
+  const wrap = document.getElementById('searchWrap');
+  const input = document.getElementById('searchInput');
+  const count = document.getElementById('searchCount');
+  const empty = document.getElementById('empty');
+  const dishes = [...document.querySelectorAll('.dish')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  btn.addEventListener('click', () => {
+    const open = wrap.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    if (open) input.focus();
+    else { input.value = ''; applyFilter(''); }
+    setTimeout(setTopbarH, 500);
+  });
+
+  let t;
+  input.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => applyFilter(norm(input.value.trim())), 120);
+  });
+
+  function applyFilter(q) {
+    const run = () => {
+      document.body.classList.toggle('searching', !!q);
+      let visible = 0;
+      if (q) {
+        dishes.forEach(d => {
+          const hit = d.dataset.q.includes(q);
+          d.classList.toggle('hide', !hit);
+          if (hit) visible++;
+        });
+        sections.forEach(s => {
+          const any = [...s.querySelectorAll('.dish:not(.hide)')].length > 0;
+          s.classList.toggle('hide', !any);
+          pillMap.get(s.dataset.cat)?.classList.toggle('dim', !any);
+        });
+      } else {
+        dishes.forEach(d => d.classList.remove('hide'));
+        sections.forEach(s => s.classList.remove('hide'));
+        pillMap.forEach(p => p.classList.remove('dim'));
+      }
+      count.textContent = q ? `${visible} rezultate` : '';
+      empty.classList.toggle('show', !!q && visible === 0);
+    };
+    if (q && !reduced && document.startViewTransition) document.startViewTransition(run);
+    else run();
+  }
+
+  /* ---- to-top + progress fallback ---- */
+  const toTop = document.getElementById('toTop');
+  const progress = document.querySelector('.progress');
+  const cssScrollTimeline = CSS.supports('animation-timeline: scroll()');
+  addEventListener('scroll', () => {
+    toTop.classList.toggle('show', scrollY > innerHeight * 1.2);
+    if (!cssScrollTimeline) {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    }
+  }, { passive: true });
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
+})();
+</script>
 </body>
 </html>
