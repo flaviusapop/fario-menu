@@ -53,7 +53,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
 body {
   font-family: var(--sans);
   background: var(--bg);
@@ -160,6 +160,8 @@ a.info:active { color: var(--ink); border-color: var(--copper); }
 }
 .searchwrap[open] .search-btn { background: color-mix(in oklch, var(--copper) 18%, transparent); border-color: var(--copper); }
 .search-btn svg { width: 17px; height: 17px; stroke: var(--ink-dim); }
+.search-btn .close-icon, .searchwrap[open] .search-icon { display: none; }
+.searchwrap[open] .close-icon { display: block; }
 
 /* language toggle — segmented mini-pill next to search */
 .lang {
@@ -191,7 +193,7 @@ a.info:active { color: var(--ink); border-color: var(--copper); }
 .searchbar svg { flex: none; width: 15px; height: 15px; stroke: var(--ink-faint); }
 .searchbar input {
   flex: 1; min-width: 0; background: none; border: 0;
-  color: var(--ink); font: 500 .95rem var(--sans);
+  color: var(--ink); font: 500 1rem var(--sans);
 }
 .searchbar input::placeholder { color: var(--ink-faint); }
 .searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -438,7 +440,7 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
   </div>
   <details class="searchwrap" id="searchWrap">
     <summary class="search-btn" id="searchBtn" aria-label="Caută în meniu" data-i18n-al="aria-search">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="search-icon"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></g><path class="close-icon" d="m6 6 12 12M18 6 6 18"/></svg>
     </summary>
     <div>
       <div class="searchbar">
@@ -1125,6 +1127,7 @@ const MENU = [
             "4.5 stars out of 5"
       ]
 };
+  I18N['aria-close-search'] = ['Închide căutarea', 'Close search'];
   let LANG = 'ro';
 
   /* ---- build sections + pills ---- */
@@ -1184,67 +1187,114 @@ const MENU = [
   const sections = [...document.querySelectorAll('section.cat')];
   const pillMap = new Map([...rail.children].map(p => [p.dataset.cat, p]));
 
-  /* ---- scroll-spy ---- */
+  /* ---- active category: scroll only the rail, never the page ---- */
   let activePill = null;
+  function setActive(pill) {
+    if (!pill || pill === activePill) return;
+    activePill?.classList.remove('active');
+    activePill?.removeAttribute('aria-current');
+    activePill = pill;
+    pill.classList.add('active');
+    pill.setAttribute('aria-current', 'location');
+    const railRect = rail.getBoundingClientRect();
+    const pillRect = pill.getBoundingClientRect();
+    if (pillRect.left < railRect.left + 24 || pillRect.right > railRect.right - 24) {
+      rail.scrollTo({ left: rail.scrollLeft + pillRect.left - railRect.left - (rail.clientWidth - pillRect.width) / 2, behavior: 'auto' });
+    }
+  }
   const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const pill = pillMap.get(e.target.dataset.cat);
-      if (!pill || pill === activePill) return;
-      activePill?.classList.remove('active');
-      activePill = pill;
-      pill.classList.add('active');
-      pill.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-    });
+    const first = entries.filter(e => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (first) setActive(pillMap.get(first.target.dataset.cat));
   }, { rootMargin: '-30% 0px -60% 0px' });
   sections.forEach(s => spy.observe(s));
+  rail.addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    if (pill.classList.contains('dim')) { e.preventDefault(); return; }
+    setActive(pill);
+    input.blur(); // Dismiss the phone keyboard when navigating results.
+  });
 
-  /* ---- search (with View Transitions where available) ---- */
+  /* ---- search: update on the next frame, without page crossfades ---- */
   const wrap = document.getElementById('searchWrap');
+  const searchBtn = document.getElementById('searchBtn');
   const input = document.getElementById('searchInput');
   const count = document.getElementById('searchCount');
   const empty = document.getElementById('empty');
-  const dishes = [...document.querySelectorAll('.dish')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const searchSections = sections.map(section => ({
+    section, pill: pillMap.get(section.dataset.cat),
+    items: [...section.querySelectorAll('.dish')].map(node => ({ node, query: node.dataset.q }))
+  }));
+  let browsePosition = null, filterFrame = 0, lastQuery = '';
 
-  // Native details owns disclosure state; scripts only enhance search behavior.
-  wrap.addEventListener('toggle', () => {
-    if (wrap.open) input.focus();
-    else { input.value = ''; applyFilter(''); }
-    setTopbarH();
+  function rememberBrowsePosition() {
+    browsePosition = { y: scrollY };
+  }
+  function restoreBrowsePosition() {
+    if (browsePosition) window.scrollTo({ top: browsePosition.y, behavior: 'auto' });
+  }
+
+  // The native summary owns the toggle. Capture the current view before its layout changes.
+  searchBtn.addEventListener('click', () => {
+    if (!wrap.open) rememberBrowsePosition();
   });
-
-  let t;
+  wrap.addEventListener('toggle', () => {
+    searchBtn.dataset.i18nAl = wrap.open ? 'aria-close-search' : 'aria-search';
+    searchBtn.setAttribute('aria-label', I18N[searchBtn.dataset.i18nAl][LANG === 'en' ? 1 : 0]);
+    if (wrap.open) {
+      if (!browsePosition) rememberBrowsePosition();
+      input.focus({ preventScroll: true });
+      setTopbarH();
+    } else {
+      cancelAnimationFrame(filterFrame);
+      input.value = '';
+      applyFilter('');
+      setTopbarH();
+      restoreBrowsePosition();
+      browsePosition = null;
+      searchBtn.focus({ preventScroll: true });
+    }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      wrap.open = false;
+    }
+  });
   input.addEventListener('input', () => {
-    clearTimeout(t);
-    t = setTimeout(() => applyFilter(norm(input.value.trim())), 120);
+    cancelAnimationFrame(filterFrame);
+    filterFrame = requestAnimationFrame(() => {
+      if (wrap.open) applyFilter(norm(input.value.trim()));
+    });
   });
 
   function applyFilter(q) {
-    const run = () => {
-      document.body.classList.toggle('searching', !!q);
-      let visible = 0;
+    const changed = q !== lastQuery;
+    let visible = 0;
+    searchSections.forEach(({ section, pill, items }) => {
+      let matches = 0;
+      items.forEach(({ node, query }) => {
+        const hit = !q || query.includes(q);
+        node.classList.toggle('hide', !hit);
+        if (hit) matches++;
+      });
+      visible += matches;
+      section.classList.toggle('hide', !matches);
+      pill?.classList.toggle('dim', !matches);
+    });
+    document.body.classList.toggle('searching', !!q);
+    count.textContent = q ? `${visible} ${LANG === 'en' ? (visible === 1 ? 'result' : 'results') : (visible === 1 ? 'rezultat' : 'rezultate')}` : '';
+    empty.classList.toggle('show', !!q && visible === 0);
+    lastQuery = q;
+    if (changed) {
       if (q) {
-        dishes.forEach(d => {
-          const hit = d.dataset.q.includes(q);
-          d.classList.toggle('hide', !hit);
-          if (hit) visible++;
-        });
-        sections.forEach(s => {
-          const any = [...s.querySelectorAll('.dish:not(.hide)')].length > 0;
-          s.classList.toggle('hide', !any);
-          pillMap.get(s.dataset.cat)?.classList.toggle('dim', !any);
-        });
-      } else {
-        dishes.forEach(d => d.classList.remove('hide'));
-        sections.forEach(s => s.classList.remove('hide'));
-        pillMap.forEach(p => p.classList.remove('dim'));
-      }
-      count.textContent = q ? `${visible} ${LANG === 'en' ? (visible === 1 ? 'result' : 'results') : (visible === 1 ? 'rezultat' : 'rezultate')}` : '';
-      empty.classList.toggle('show', !!q && visible === 0);
-    };
-    if (q && !reduced && document.startViewTransition) document.startViewTransition(run);
-    else run();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        const first = searchSections.find(({ section }) => !section.classList.contains('hide'));
+        if (first) setActive(first.pill);
+      } else restoreBrowsePosition();
+    }
   }
 
   /* ---- language toggle (RO / EN) ---- */
