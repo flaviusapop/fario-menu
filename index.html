@@ -66,6 +66,7 @@ body {
 ::selection { background: color-mix(in oklch, var(--copper) 70%, transparent); color: oklch(15% 0.02 55); }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
 
 /* ============ WEBGL CANVAS + GRAIN ============ */
 #gl {
@@ -118,7 +119,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px var(--pad) 6px;
 }
-.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-inline-size: 44px; min-block-size: 44px; }
+.logo:active { opacity: .8; }
 .logo img { height: 34px; width: auto; display: block; }
 
 /* hero info — address / phone / hours / reviews */
@@ -135,28 +137,39 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   white-space: nowrap; transition: color .3s, border-color .3s;
 }
 .info svg { width: 13px; height: 13px; stroke: var(--copper); flex: none; }
-a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper) 50%, transparent); }
+a.info { min-inline-size: 44px; min-block-size: 44px; }
+a.info:active { color: var(--ink); border-color: var(--copper); }
+@media (hover: hover) and (pointer: fine) {
+  a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper) 50%, transparent); }
+}
 .info b { color: var(--gold); font-weight: 800; }
 /* 4.5-star rating — filled layer clipped to 90% of the 5-star strip */
 .info .stars { width: 78px; height: 15px; stroke: none; margin-right: 1px; }
 .stars .s-empty { fill: color-mix(in oklch, var(--ink) 18%, transparent); }
 .stars .s-full  { fill: var(--copper); }
 .search-btn {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--line); transition: border-color .3s, background .3s, transform .15s;
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+  position: absolute; inset-block-start: calc(env(safe-area-inset-top, 0px) + 14px); inset-inline-end: var(--pad);
+  list-style: none; cursor: pointer;
+  border: 1px solid var(--line); transition: border-color .3s, background .3s;
 }
-.search-btn:active { transform: scale(.92) }
-.search-btn[aria-expanded="true"] { background: color-mix(in oklch, var(--copper) 18%, transparent); border-color: var(--copper); }
+.search-btn::-webkit-details-marker { display: none; }
+.search-btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) {
+  .search-btn { transition: border-color .3s, background .3s, transform .15s; }
+}
+.searchwrap[open] .search-btn { background: color-mix(in oklch, var(--copper) 18%, transparent); border-color: var(--copper); }
 .search-btn svg { width: 17px; height: 17px; stroke: var(--ink-dim); }
 
 /* language toggle — segmented mini-pill next to search */
 .lang {
-  display: flex; align-items: center; margin-left: auto; margin-right: 10px;
+  display: flex; align-items: center; margin-left: auto; margin-right: 54px;
   border: 1px solid var(--line); border-radius: 999px; padding: 3px;
   background: color-mix(in oklch, var(--bg-soft) 55%, transparent);
 }
 .lang button {
   font-size: .66rem; font-weight: 800; letter-spacing: .1em; color: var(--ink-dim);
+  min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center;
   padding: 7px 11px; border-radius: 999px; transition: color .25s, background .25s, box-shadow .25s;
 }
 .lang button.on {
@@ -165,12 +178,9 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
   box-shadow: 0 2px 10px color-mix(in oklch, var(--copper) 45%, transparent);
 }
 
-/* search field — grid-rows expand trick */
-.searchwrap {
-  display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.6,0,.2,1);
-}
-.searchwrap.open { grid-template-rows: 1fr; }
-.searchwrap > div { overflow: hidden; }
+.lang button:active { box-shadow: inset 0 0 0 2px var(--copper); }
+
+/* Native disclosure keeps the closed search field out of keyboard navigation. */
 .searchbar {
   display: flex; align-items: center; gap: 10px;
   margin: 2px var(--pad) 10px; padding: 10px 16px;
@@ -180,12 +190,15 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
 .searchbar:focus-within { border-color: color-mix(in oklch, var(--copper) 65%, transparent); }
 .searchbar svg { flex: none; width: 15px; height: 15px; stroke: var(--ink-faint); }
 .searchbar input {
-  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+  flex: 1; min-width: 0; background: none; border: 0;
   color: var(--ink); font: 500 .95rem var(--sans);
 }
 .searchbar input::placeholder { color: var(--ink-faint); }
 .searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.search-count { font-size: .72rem; color: var(--copper); white-space: nowrap; font-weight: 700; letter-spacing: .06em; }
+.search-count {
+  flex: none; inline-size: 13ch; text-align: end; font-variant-numeric: tabular-nums;
+  font-size: .72rem; color: var(--copper); white-space: nowrap; font-weight: 700; letter-spacing: .06em;
+}
 
 /* category rail */
 .rail {
@@ -196,8 +209,8 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
 }
 .rail::-webkit-scrollbar { display: none; }
 .pill {
-  flex: none; scroll-snap-align: center;
-  display: inline-flex; align-items: baseline; gap: 7px;
+  flex: none; scroll-snap-align: center; min-inline-size: 44px; min-block-size: 44px;
+  display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 15px; border-radius: 999px;
   font: 600 .8rem/1 var(--sans); letter-spacing: .02em; color: var(--ink-dim);
   text-decoration: none; white-space: nowrap;
@@ -205,6 +218,7 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
   transition: color .3s, opacity .3s;
 }
 .pill i { font: italic 500 .68rem var(--serif); color: var(--ink-faint); font-style: italic; }
+.pill:active { color: var(--ink); background-color: var(--bg-soft); }
 .pill.dim { opacity: .3; pointer-events: none; }
 .pill.active {
   color: var(--ink);
@@ -250,7 +264,10 @@ a.info:hover { color: var(--ink); border-color: color-mix(in oklch, var(--copper
   box-shadow: 0 8px 32px color-mix(in oklch, var(--copper) 30%, transparent);
 }
 .btn-ghost { border: 1px solid var(--line); color: var(--ink-dim); }
-.btn-ghost:hover { border-color: var(--copper); color: var(--ink); }
+.btn-ghost:active { border-color: var(--copper); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover { border-color: var(--copper); color: var(--ink); }
+}
 .scroll-cue {
   position: absolute; bottom: 26px; left: 50%; translate: -50% 0;
   width: 22px; height: 36px; border: 1.5px solid var(--ink-faint); border-radius: 12px;
@@ -341,7 +358,9 @@ footer .fnote .frz { color: var(--frost); font-weight: 700; }
   color: var(--ink-faint); border: 1px solid color-mix(in oklch, var(--ink) 14%, transparent);
   padding: 3px 8px; border-radius: 999px; transition: color .3s, border-color .3s;
 }
-.dish:hover .alg { color: var(--copper); border-color: color-mix(in oklch, var(--copper) 40%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .dish:hover .alg { color: var(--copper); border-color: color-mix(in oklch, var(--copper) 40%, transparent); }
+}
 
 /* dish reveal — scroll-driven, only where supported */
 @supports (animation-timeline: view()) {
@@ -416,19 +435,19 @@ footer .flogo-img { height: 44px; width: auto; margin-inline: auto; }
     <div class="lang" role="group" aria-label="Language / Limbă">
       <button type="button" data-lang="ro" class="on" aria-pressed="true">RO</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
-    <button class="search-btn" id="searchBtn" aria-expanded="false" aria-label="Caută în meniu" data-i18n-al="aria-search">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-    </button>
   </div>
-  <div class="searchwrap" id="searchWrap">
+  <details class="searchwrap" id="searchWrap">
+    <summary class="search-btn" id="searchBtn" aria-label="Caută în meniu" data-i18n-al="aria-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    </summary>
     <div>
       <div class="searchbar">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input type="search" id="searchInput" placeholder="Caută preparat, ingredient…" data-i18n-ph="search-ph" autocomplete="off" enterkeyhint="search">
+        <input type="search" aria-label="Caută în meniu" data-i18n-al="aria-search" id="searchInput" placeholder="Caută preparat, ingredient…" data-i18n-ph="search-ph" autocomplete="off" enterkeyhint="search">
         <span class="search-count" id="searchCount"></span>
       </div>
     </div>
-  </div>
+  </details>
   <nav class="rail" id="rail" aria-label="Categorii meniu" data-i18n-al="aria-rail"></nav>
 </header>
 
@@ -982,6 +1001,7 @@ const MENU = [
   const topbar = document.querySelector('.topbar');
   const setTopbarH = () => document.documentElement.style.setProperty('--topbar-h', topbar.offsetHeight + 'px');
   setTopbarH(); addEventListener('resize', setTopbarH);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(setTopbarH).observe(topbar);
 
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1180,7 +1200,6 @@ const MENU = [
   sections.forEach(s => spy.observe(s));
 
   /* ---- search (with View Transitions where available) ---- */
-  const btn = document.getElementById('searchBtn');
   const wrap = document.getElementById('searchWrap');
   const input = document.getElementById('searchInput');
   const count = document.getElementById('searchCount');
@@ -1188,12 +1207,11 @@ const MENU = [
   const dishes = [...document.querySelectorAll('.dish')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  btn.addEventListener('click', () => {
-    const open = wrap.classList.toggle('open');
-    btn.setAttribute('aria-expanded', open);
-    if (open) input.focus();
+  // Native details owns disclosure state; scripts only enhance search behavior.
+  wrap.addEventListener('toggle', () => {
+    if (wrap.open) input.focus();
     else { input.value = ''; applyFilter(''); }
-    setTimeout(setTopbarH, 500);
+    setTopbarH();
   });
 
   let t;
